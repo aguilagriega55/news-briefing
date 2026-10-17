@@ -7,7 +7,7 @@ import LeadStory from "@/components/LeadStory";
 import StoryRow from "@/components/StoryRow";
 import SubTabNav from "@/components/SubTabNav";
 import RiddlesPanel from "@/components/RiddlesPanel";
-import BankingBrief from "@/components/BankingBrief";
+import SectionBrief from "@/components/SectionBrief";
 import BanksTable from "@/app/components/BanksTable";
 import EconomyTable from "@/app/components/EconomyTable";
 import BankingMarketCapTable from "@/components/banking/BankingMarketCapTable";
@@ -240,13 +240,17 @@ export default function Home() {
   const section = visibleSections.find((s) => s.id === activeTab) ?? visibleSections[0];
   const result = results[section.id];
 
+  // NFL and SPORTS render as an editorial markdown brief rather than story
+  // cards. BANKING is a brief too, but has its own block below because it
+  // stacks the market-cap and Big Four tables above the prose.
+  const isBriefTab = section.id === "nfl" || section.id === "sports";
+
   const allLoaded = visibleSections.every((s) => results[s.id].state !== "loading");
   const loadedCount = visibleSections.filter((s) => results[s.id].state === "loaded").length;
 
   const uniqueTags = useMemo(() => {
-    // football, sports and worldcup suppress the auto-generated tag pills:
-    // the summariser's per-article tags are too noisy to be useful there.
-    const noPills = ["riddles", "banking", "football", "sports", "worldcup"];
+    // Brief-style and panel-style tabs have no per-article tags to pill up.
+    const noPills = ["riddles", "banking", "nfl", "sports", "worldcup"];
     if (noPills.includes(section.id) || result.articles.length === 0) return [];
     const tags = result.articles.map((a) => a.tag).filter((t): t is string => Boolean(t));
     return [...new Set(tags)];
@@ -499,12 +503,17 @@ export default function Home() {
               <BigFourHeading />
               <BigFourBankingDashboard />
               <BanksTable />
-              <BankingBrief markdown={result.articles[0]?.markdown ?? ""} />
+              <SectionBrief markdown={result.articles[0]?.markdown ?? ""} />
             </>
           )}
 
+          {/* NFL / SPORTS — editorial markdown brief */}
+          {result.state === "loaded" && isBriefTab && (
+            <SectionBrief markdown={result.articles[0]?.markdown ?? ""} />
+          )}
+
           {/* Articles */}
-          {result.state === "loaded" && section.id !== "riddles" && section.id !== "banking" && section.id !== "worldcup" && (
+          {result.state === "loaded" && !isBriefTab && section.id !== "riddles" && section.id !== "banking" && section.id !== "worldcup" && (
             <div style={{ margin: "0 -16px" }}>
               {subTabs && (
                 <SubTabNav

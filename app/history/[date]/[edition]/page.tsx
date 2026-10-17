@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import LeadStory from "@/components/LeadStory";
 import StoryRow from "@/components/StoryRow";
-import BankingBrief from "@/components/BankingBrief";
+import SectionBrief from "@/components/SectionBrief";
 
 export const dynamic = "force-dynamic";
 
@@ -81,15 +81,16 @@ export default async function EditionPage({ params }: Props) {
         <div style={styles.container}>
 
           {orderedSections.map(({ section, articles }) => {
-            const isBankingBrief =
-              section.id === "banking" && articles[0]?.markdown;
+            // BANKING, NFL and SPORTS are editorial briefs: one article
+            // carrying markdown rather than a list of stories.
+            const isBrief = Boolean(articles[0]?.markdown);
             return (
               <div key={section.id} style={styles.sectionBlock}>
                 <div style={styles.sectionHeader}>
                   <span style={styles.sectionTitle}>{section.label}</span>
                 </div>
-                {isBankingBrief ? (
-                  <BankingBrief markdown={articles[0].markdown ?? ""} />
+                {isBrief ? (
+                  <SectionBrief markdown={articles[0].markdown ?? ""} />
                 ) : (
                   <div style={{ margin: "0 -16px" }}>
                     {articles[0] && <LeadStory article={articles[0]} />}

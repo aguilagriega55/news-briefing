@@ -3,13 +3,35 @@ import { RSS_FEEDS } from "@/lib/rss-feeds";
 import { fetchRSSFeeds } from "@/lib/rss-fetcher";
 import { summariseWithHaiku } from "@/lib/haiku-summariser";
 import { generateBankingBrief } from "@/lib/banking-brief";
+import { generateSportsBrief, isBriefSection } from "@/lib/sports-brief";
 import { SECTION_INSTRUCTIONS } from "@/lib/section-instructions";
 import { generateRiddlesAndStories } from "@/lib/riddles-generator";
-import { getCachedBriefing, saveBriefing } from "@/lib/supabase";
+import { Article, getCachedBriefing, saveBriefing } from "@/lib/supabase";
 import { RIDDLES_SECTION_ID, STORY_COUNT } from "@/lib/sections";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
+
+/**
+ * Does a cached row still match the shape this section renders?
+ *
+ * Sections change shape over time — SPORTS moved from an article list to a
+ * markdown brief — and rows cached under the old shape survive in
+ * `briefings` for up to five hours. Serving one makes the tab render
+ * "Brief unavailable" until the next cron run. Treating a mismatched row as a
+ * cache miss costs one regeneration and fixes the tab immediately.
+ */
+function cacheMatchesShape(
+  sectionId: string,
+  articles: Article[] | undefined
+): boolean {
+  if (!articles || articles.length === 0) return false;
+  if (sectionId === RIDDLES_SECTION_ID) return Boolean(articles[0].riddles_payload);
+  if (sectionId === "banking" || isBriefSection(sectionId)) {
+    return Boolean(articles[0].markdown);
+  }
+  return true;
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +47,11 @@ export async function POST(req: NextRequest) {
     // 1. Check cache (unless cron bypass) — shared by every section
     if (!bypassCache) {
       const cached = await getCachedBriefing(sectionId, edition);
-      if (cached) {
+      if (cached && !cacheMatchesShape(sectionId, cached.articles)) {
+        console.log(
+          `[news] Ignoring stale-shape cache for ${sectionId}/${edition} — regenerating`
+        );
+      } else if (cached) {
         return NextResponse.json({
           articles: cached.articles,
           fetched_at: cached.fetched_at,
@@ -65,13 +91,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No RSS articles fetched" }, { status: 502 });
     }
 
-    // 3. Summarise — banking uses a bespoke editorial brief (markdown);
-    //    every other section gets the JSON article-list summariser.
+    // 3. Summarise — BANKING, NFL and SPORTS are editorial briefs returning
+    //    markdown; every other section gets the JSON article-list summariser.
     let articles;
     if (sectionId === "banking") {
       console.log(`[news] Generating banking brief from ${Math.min(rawArticles.length, 30)} articles...`);
       const markdown = await generateBankingBrief(rawArticles, edition);
       articles = [{ markdown, title: "", summary: "", source: "Banking Brief" }];
+    } else if (isBriefSection(sectionId)) {
+      console.log(`[news] Generating ${sectionId} brief from ${rawArticles.length} articles...`);
+      const markdown = await generateSportsBrief(sectionId, rawArticles, edition);
+      articles = [
+        {
+          markdown,
+          title: "",
+          summary: "",
+          source: sectionId === "nfl" ? "NFL Brief" : "Sports Brief",
+        },
+      ];
     } else {
       const count = STORY_COUNT[sectionId] ?? 5;
       const instructions = SECTION_INSTRUCTIONS[sectionId] ?? "";

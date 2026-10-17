@@ -14,9 +14,9 @@ export const SECTIONS: Section[] = [
   { id: "economy",   label: "ECONOMY",   color: "#475569", sources: "Fed · ECB · BoE · RBA · Guardian" },
   { id: "business",  label: "BUSINESS",  color: "#7c3aed", sources: "AFR · SmartCompany · ABC Business" },
   { id: "banking",   label: "BANKING",   color: "#0f766e", sources: "Reuters · FT · Bloomberg · RBA" },
-  { id: "football",  label: "FOOTBALL",  color: "#dc2626", sources: "BBC · ESPN · Record · Reforma" },
+  { id: "nfl",       label: "NFL",       color: "#dc2626", sources: "ESPN · NFL.com · The Athletic" },
   { id: "worldcup",  label: "WORLD CUP", color: "#ca8a04", sources: "FIFA · BBC · ESPN · MARCA" },
-  { id: "sports",    label: "SPORTS",    color: "#9333ea", sources: "F1 · AFL · NFL" },
+  { id: "sports",    label: "SPORTS",    color: "#9333ea", sources: "F1 · Football · AFL · Rugby · Cricket" },
   { id: "running",   label: "RUNNING",   color: "#16a34a", sources: "Triathlete · SwimSwam · Cycling News · Runner's World" },
   { id: "riddles",   label: "RIDDLES & STORIES", color: "#7c2d12", sources: "Seasonal riddles · Public-domain literature" },
 ];
@@ -33,20 +33,24 @@ export const STORY_COUNT: Record<string, number> = {
   economy: 5,
   business: 5,
   banking: 5,
-  football: 6,
   worldcup: 6,
-  sports: 5,
   afl: 6,
   running: 5,
 };
+// NFL and SPORTS have no entry: they render as markdown briefs (lib/sports-brief.ts),
+// not as a fixed-count article list.
 
-// ── Sub-tab navigation (FOOTBALL / SPORTS) ───────────────────
-// Each non-"all" sub-tab filters the section's already-summarised article list
-// by a structured field the Haiku summariser emits: SPORTS articles carry a
-// `league` ("F1" | "AFL" | "NFL"); FOOTBALL articles carry a `competition`
-// ("Pumas Men" | "Pumas Women" | "Liga MX" | "Europe" | "A-League" |
-// "International"). "all" has no filter and always shows the full list, so the
-// tab still works even if the model omits a field on some article.
+// ── Sub-tab navigation ───────────────────────────────────────
+// Each non-"all" sub-tab filters a section's already-summarised article list by
+// a structured field the Haiku summariser emits. "all" has no filter and always
+// shows the full list, so a tab still works if the model omits a field.
+//
+// Currently empty: the two sections that used it (the old FOOTBALL tab, by
+// `competition`, and SPORTS, by `league`) are now editorial markdown briefs
+// with no article list to filter — their sports are `##` headings inside the
+// brief instead. The type and the lookup in app/page.tsx are kept so a future
+// article-backed section can opt back in. WORLD CUP is unaffected: its panel
+// drives SubTabNav from its own tab list, not from here.
 export type SubTab = {
   id: string;
   label: string;
@@ -54,29 +58,16 @@ export type SubTab = {
   values?: string[];
 };
 
-export const SUB_TABS: Record<string, SubTab[]> = {
-  football: [
-    { id: "all",    label: "ALL" },
-    { id: "pumas",  label: "PUMAS",         field: "competition", values: ["Pumas Men", "Pumas Women"] },
-    { id: "mexico", label: "MEXICO",        field: "competition", values: ["Liga MX"] },
-    { id: "europe", label: "EUROPE",        field: "competition", values: ["Europe"] },
-    { id: "world",  label: "INTERNATIONAL", field: "competition", values: ["International", "A-League"] },
-  ],
-  sports: [
-    { id: "all", label: "ALL" },
-    { id: "f1",  label: "F1",  field: "league", values: ["F1"] },
-    { id: "afl", label: "AFL", field: "league", values: ["AFL"] },
-    { id: "nfl", label: "NFL", field: "league", values: ["NFL"] },
-  ],
-};
+export const SUB_TABS: Record<string, SubTab[]> = {};
 
 export const RIDDLES_SECTION_ID = "riddles";
 
 export const sectionIds = SECTIONS.map((s) => s.id);
 
 // ── World Cup tab lifecycle ──────────────────────────────────
-// The permanent FOOTBALL tab (id "football") is always shown. The WORLD CUP
-// tab (id "worldcup") is temporal — only during the tournament window,
+// Ongoing football coverage lives in the SPORTS brief's "## Football" section
+// and is always shown. The WORLD CUP tab (id "worldcup") is separate and
+// temporal — only during the tournament window,
 // evaluated against the Melbourne (AEST) local date. Removing it just slides
 // the following tabs up; no reordering needed.
 export const WORLDCUP_WINDOW = { start: "2026-06-11", end: "2026-07-19" };

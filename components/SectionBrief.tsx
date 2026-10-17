@@ -3,7 +3,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-export default function BankingBrief({ markdown }: { markdown: string }) {
+export default function SectionBrief({ markdown }: { markdown: string }) {
   if (!markdown) {
     return (
       <div style={{ padding: "16px", color: "#666" }}>
@@ -13,7 +13,7 @@ export default function BankingBrief({ markdown }: { markdown: string }) {
   }
 
   return (
-    <div className="banking-brief" style={{ padding: "16px" }}>
+    <div className="section-brief" style={{ padding: "16px" }}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

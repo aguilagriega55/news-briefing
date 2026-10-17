@@ -100,27 +100,6 @@ Format: Name the politician and the impact. Include polling numbers when availab
 
 Tags: Federal | VIC ELECTION | Labor | Liberal | Greens | One Nation | AUKUS | Housing`,
 
-  football: `Pick exactly 6 football/soccer stories.
-Coverage MUST include every day:
-
-PUMAS UNAM (mandatory, min 2 — men and women):
-- 1 story Pumas UNAM MEN (Liga MX): result, standings,
-  next match, transfers, coach/player news
-- 1 story Pumas UNAM WOMEN (Liga MX Femenil): result,
-  standings, next match, transfers
-- If no news today, use the most recent result or next fixture
-- Sources: Record, Reforma, ESPN Mexico
-
-MEXICAN & GENERAL FOOTBALL (remaining stories):
-- Liga MX and the Mexico national team (El Tri)
-- Major European leagues: Premier League, La Liga,
-  Champions League, Serie A, Bundesliga
-- Major transfers, match results, manager news
-- Australian football (A-League) when newsworthy
-
-Add "competition" field to every article:
-"Pumas Men" | "Pumas Women" | "Liga MX" | "Europe" | "A-League" | "International"`,
-
   worldcup: `Pick exactly 6 stories about the FIFA World Cup 2026.
 Structure every story by a specific national team — name the country
 in the headline. No generic football: this tab is the World Cup only.
@@ -197,32 +176,6 @@ Always include at least 1 small business story (not just big corporations).
 Always include at least 1 Victorian/Melbourne business story.
 Sources: AFR, SmartCompany, ABC Business, Business Insider AU.
 Tag each: ASX | Small Business | Retail | Startup | Policy | Economy`,
-
-  sports: `Pick exactly 5 stories covering all three sports.
-MANDATORY every day:
-
-F1 FORMULA 1 (min 1 story):
-- Race results, qualifying, practice sessions
-- Driver standings, constructor championship
-- Team news, car updates, driver transfers
-- Name the specific drivers and teams involved
-
-AFL AUSTRALIAN FOOTBALL (min 2 stories):
-- Name specific clubs in every headline
-- Match results with scores, ladder positions
-- Player trades, injuries, suspensions
-- Finals and premiership news
-- Melbourne-based clubs preferred when newsworthy
-  (Collingwood, Carlton, Melbourne, Richmond,
-   Essendon, Hawthorn, St Kilda, Western Bulldogs,
-   North Melbourne, Footscray)
-
-NFL AMERICAN FOOTBALL (min 1 story):
-- Name specific teams in every headline
-- Scores, standings, playoffs, Super Bowl
-- Trades, injuries, draft news
-
-Add "league" field to every article: "F1" | "AFL" | "NFL"`,
 
   afl: `You are writing the AFL section for an Australian
 family in Melbourne. This is finals season — every

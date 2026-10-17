@@ -8,10 +8,11 @@ const INTL_FOOTBALL = [
   { name: "The Guardian Football", url: "https://www.theguardian.com/football/rss" },
 ];
 
-// Permanent FOOTBALL tab: international + Liga MX + Pumas-targeted feeds. The
-// Google News queries guarantee Pumas men's and women's coverage, which the
-// general Mexican feeds bury behind the rest of Liga MX.
-const FOOTBALL_FEEDS = [
+// Soccer for the SPORTS tab's "## Football" subsection: international + Liga
+// MX + Pumas-targeted feeds. The Google News queries guarantee Pumas men's and
+// women's coverage, which the general Mexican feeds bury behind the rest of
+// Liga MX.
+const SOCCER_FEEDS = [
   ...INTL_FOOTBALL,
   { name: "Record Mexico", url: "https://www.record.com.mx/rss" },
   { name: "Reforma Deportes", url: "https://www.reforma.com/rss/deportes.xml" },
@@ -24,6 +25,17 @@ const FOOTBALL_FEEDS = [
 const WORLDCUP_FEEDS = [
   ...INTL_FOOTBALL,
   { name: "ESPN Mexico", url: "https://espndeportes.espn.com/rss/news" },
+];
+
+// NFL tab. NFL.com (/feeds/rss/news) and The Athletic (/nfl/feed/) are both
+// named as sources in the editorial prompt but serve 404 to a feed reader, so
+// they are omitted here rather than left in as silent no-ops — same reasoning
+// as the AFL feed list below. Yahoo covers the gap.
+const NFL_FEEDS = [
+  { name: "ESPN NFL", url: "https://www.espn.com/espn/rss/nfl/news" },
+  { name: "ProFootballTalk", url: "https://profootballtalk.nbcsports.com/feed/" },
+  { name: "CBS Sports NFL", url: "https://www.cbssports.com/rss/headlines/nfl/" },
+  { name: "Yahoo NFL", url: "https://sports.yahoo.com/nfl/rss" },
 ];
 
 export const RSS_FEEDS: Record<string, { name: string; url: string }[]> = {
@@ -84,8 +96,13 @@ export const RSS_FEEDS: Record<string, { name: string; url: string }[]> = {
     { name: "The Conversation AU Politics", url: "https://theconversation.com/au/politics/articles.atom" },
     { name: "Victorian Election (Google News)", url: "https://news.google.com/rss/search?q=%22Victorian+election%22+OR+%22Victorian+state+election%22&hl=en-AU&gl=AU&ceid=AU:en" },
   ],
-  football: FOOTBALL_FEEDS,
+  nfl: NFL_FEEDS,
   worldcup: WORLDCUP_FEEDS,
+  // SPORTS covers five sports in one brief: F1, football, AFL, rugby and
+  // cricket. NFL moved out to its own tab, so its feeds are no longer here.
+  // cricket.com.au and Fox Sports Australia are named in the editorial prompt
+  // but serve 404 / malformed XML to a feed reader; ESPNcricinfo, BBC and the
+  // Guardian carry those beats instead.
   sports: [
     // F1
     { name: "Formula 1", url: "https://www.formula1.com/content/fom-website/en/latest/all.xml" },
@@ -93,14 +110,21 @@ export const RSS_FEEDS: Record<string, { name: string; url: string }[]> = {
     { name: "BBC Sport F1", url: "http://feeds.bbci.co.uk/sport/formula1/rss.xml" },
     { name: "Motorsport.com", url: "https://www.motorsport.com/rss/f1/news/" },
 
+    // Football — international, Liga MX and Pumas
+    ...SOCCER_FEEDS,
+
     // AFL
     { name: "Guardian AFL", url: "https://www.theguardian.com/sport/afl/rss" },
     { name: "ABC Grandstand", url: "https://www.abc.net.au/news/feed/2942460/rss.xml" },
 
-    // NFL
-    { name: "ESPN NFL", url: "https://www.espn.com/espn/rss/nfl/news" },
-    { name: "ProFootballTalk", url: "https://profootballtalk.nbcsports.com/feed/" },
-    { name: "CBS Sports NFL", url: "https://www.cbssports.com/rss/headlines/nfl/" },
+    // Rugby
+    { name: "BBC Rugby Union", url: "http://feeds.bbci.co.uk/sport/rugby-union/rss.xml" },
+    { name: "Guardian Rugby Union", url: "https://www.theguardian.com/sport/rugby-union/rss" },
+
+    // Cricket
+    { name: "ESPNcricinfo", url: "https://www.espncricinfo.com/rss/content/story/feeds/0.xml" },
+    { name: "BBC Cricket", url: "http://feeds.bbci.co.uk/sport/cricket/rss.xml" },
+    { name: "Guardian Cricket", url: "https://www.theguardian.com/sport/cricket/rss" },
   ],
   // AFL finals. The Google News queries are load-bearing: the odds/tips angle
   // this section is built around lives on SEN, CODE, Fox Sports and bookmaker

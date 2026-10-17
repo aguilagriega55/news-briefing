@@ -8,8 +8,12 @@ import { isWorldCupActive } from "@/lib/sections";
 
 export type Edition = "morning" | "midday" | "evening" | "midnight";
 
+// Every section the cron pre-generates. A section missing from this list still
+// works — it just generates on the first visitor's request instead of being
+// warm — which is why `auspol` and `economy` are absent: they were added to
+// SECTIONS without being registered here.
 const SECTION_IDS = [
-  "latest", "australia", "politics", "finance",
+  "latest", "australia", "politics", "opinion", "finance",
   "business", "banking", "nfl", "worldcup", "sports", "running",
   // Generated rather than RSS-backed, but it runs through /api/news like the
   // rest so it gets the same per-edition cache row.

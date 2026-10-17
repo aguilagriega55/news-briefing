@@ -75,7 +75,7 @@ export async function summariseWithHaiku(
     .slice(0, 30)
     .map(
       (a, i) =>
-        `[${i + 1}] SOURCE: ${a.source}\nTITLE: ${a.title}\nSUMMARY: ${a.summary.slice(0, 200)}\nURL: ${a.link}\nDATE: ${a.pubDate}`
+        `[${i + 1}] SOURCE: ${a.source}${a.author ? `\nAUTHOR: ${a.author}` : ""}\nTITLE: ${a.title}\nSUMMARY: ${a.summary.slice(0, 200)}\nURL: ${a.link}\nDATE: ${a.pubDate}`
     )
     .join("\n\n");
 

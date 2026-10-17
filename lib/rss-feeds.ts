@@ -96,6 +96,22 @@ export const RSS_FEEDS: Record<string, { name: string; url: string }[]> = {
     { name: "The Conversation AU Politics", url: "https://theconversation.com/au/politics/articles.atom" },
     { name: "Victorian Election (Google News)", url: "https://news.google.com/rss/search?q=%22Victorian+election%22+OR+%22Victorian+state+election%22&hl=en-AU&gl=AU&ceid=AU:en" },
   ],
+  // Australian opinion and commentary. Only three of the named outlets publish
+  // a usable feed: The Saturday Paper, The Monthly, The Age/SMH opinion and
+  // The Australian all serve 404 or unparseable XML. The Google News byline
+  // queries stand in for those, the same technique the auspol and football
+  // lists use — and they are what keeps a conservative voice (Paul Kelly at
+  // The Australian) in a set that would otherwise be Guardian-heavy.
+  opinion: [
+    { name: "Guardian Australia Opinion", url: "https://www.theguardian.com/au/commentisfree/rss" },
+    { name: "The Conversation AU", url: "https://theconversation.com/au/articles.atom" },
+    { name: "Crikey", url: "https://www.crikey.com.au/feed/" },
+    { name: "The Saturday Paper (Google News)", url: "https://news.google.com/rss/search?q=site:thesaturdaypaper.com.au&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "The Monthly (Google News)", url: "https://news.google.com/rss/search?q=site:themonthly.com.au&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "Paul Kelly (Google News)", url: "https://news.google.com/rss/search?q=%22Paul+Kelly%22+site:theaustralian.com.au&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "Sean Kelly (Google News)", url: "https://news.google.com/rss/search?q=%22Sean+Kelly%22+site:theage.com.au&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "Laura Tingle (Google News)", url: "https://news.google.com/rss/search?q=%22Laura+Tingle%22&hl=en-AU&gl=AU&ceid=AU:en" },
+  ],
   nfl: NFL_FEEDS,
   worldcup: WORLDCUP_FEEDS,
   // SPORTS covers five sports in one brief: F1, football, AFL, rugby and

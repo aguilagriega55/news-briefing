@@ -11,6 +11,12 @@ export type RawArticle = {
   link: string;
   pubDate: string;
   source: string;
+  /**
+   * Byline, where the feed publishes one (`dc:creator` / `author`). Most
+   * sections ignore it; OPINION needs it, since attributing a column to the
+   * right columnist is the entire point of that tab.
+   */
+  author?: string;
   image?: string;
 };
 
@@ -54,6 +60,10 @@ export async function fetchRSSFeeds(
         link: item.link ?? "",
         pubDate: item.isoDate ?? item.pubDate ?? "",
         source: feed.name,
+        author:
+          (item.creator ?? item.author ?? (item["dc:creator"] as string | undefined))
+            ?.toString()
+            .trim() || undefined,
         image:
           (item.enclosure as { url?: string } | undefined)?.url ??
           // eslint-disable-next-line @typescript-eslint/no-explicit-any

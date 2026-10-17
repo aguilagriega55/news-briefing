@@ -9,6 +9,7 @@ export const SECTIONS: Section[] = [
   { id: "latest",    label: "TOP NEWS",  color: "#000000", sources: "Reuters · BBC · AP · ABC" },
   { id: "australia", label: "AUSTRALIA", color: "#16a34a", sources: "ABC · The Age · SMH · Guardian AU" },
   { id: "auspol",    label: "AU POLITICS", color: "#0369a1", sources: "ABC Politics · Guardian AU · SMH · The Age" },
+  { id: "opinion",   label: "OPINION",   color: "#9d174d", sources: "Guardian AU · The Monthly · Crikey · The Conversation" },
   { id: "politics",  label: "POLITICS",  color: "#1d4ed8", sources: "Reuters · BBC · Guardian · AP" },
   { id: "finance",   label: "FINANCE",   color: "#b45309", sources: "Reuters · CNBC · Bloomberg · FT" },
   { id: "economy",   label: "ECONOMY",   color: "#475569", sources: "Fed · ECB · BoE · RBA · Guardian" },
@@ -28,6 +29,8 @@ export const STORY_COUNT: Record<string, number> = {
   latest: 8,
   australia: 5,
   auspol: 6,
+  // The brief asks for 4-6 pieces; the summariser takes one exact number.
+  opinion: 5,
   politics: 5,
   finance: 5,
   economy: 5,

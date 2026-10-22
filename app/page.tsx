@@ -8,10 +8,8 @@ import StoryRow from "@/components/StoryRow";
 import SubTabNav from "@/components/SubTabNav";
 import RiddlesPanel from "@/components/RiddlesPanel";
 import SectionBrief from "@/components/SectionBrief";
-import BanksTable from "@/app/components/BanksTable";
 import EconomyTable from "@/app/components/EconomyTable";
-import BankingMarketCapTable from "@/components/banking/BankingMarketCapTable";
-import BigFourBankingDashboard from "@/components/banking/BigFourBankingDashboard";
+import BigFourTable from "@/components/banking/BigFourTable";
 import WorldCupPanel from "@/components/WorldCupPanel";
 import TickerStrip from "@/components/TickerStrip";
 import Link from "next/link";
@@ -477,7 +475,7 @@ export default function Home() {
           )}
 
           {/* Economy — static indicator table, pinned above the stories.
-              Deliberately not gated on result.state like BanksTable is: the
+              Deliberately not gated on result.state like the Big Four table is: the
               figures are hardcoded, so there is nothing to wait for and the
               table renders while the RSS fetch is still in flight. */}
           {section.id === "economy" && <EconomyTable />}
@@ -499,10 +497,8 @@ export default function Home() {
           {/* Banking — editorial markdown brief */}
           {result.state === "loaded" && section.id === "banking" && (
             <>
-              <BankingMarketCapTable />
               <BigFourHeading />
-              <BigFourBankingDashboard />
-              <BanksTable />
+              <BigFourTable />
               <SectionBrief markdown={result.articles[0]?.markdown ?? ""} />
             </>
           )}

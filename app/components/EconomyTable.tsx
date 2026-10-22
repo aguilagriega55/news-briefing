@@ -27,7 +27,7 @@ const ECONOMIES: Economy[] = [
 const HEADERS = ["Country", "GDP", "Inflation", "Rate", "Trend"];
 
 // Tightening reads red, easing green, on hold amber — same pill treatment as
-// the ratings column in BanksTable.
+// the ratings column that used to sit in the Big Four analyst table.
 const trendStyle = (t: Trend) =>
   t === "Cutting"
     ? { background: "#f0fdf4", color: "#15803d" }

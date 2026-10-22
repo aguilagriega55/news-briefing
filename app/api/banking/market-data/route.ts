@@ -252,12 +252,7 @@ function valueOf<T>(r: PromiseSettledResult<T>): T | null {
   return r.status === "fulfilled" ? r.value : null;
 }
 
-/**
- * Live Big Four market data. Exported so the banking brief can quote real
- * prices in its "Big Four Pulse" table instead of inventing them — the brief
- * generator otherwise sees nothing but RSS text.
- */
-export async function getBankMarketData(): Promise<BankMarketData[]> {
+export async function GET() {
   try {
     // Three sequential waves of four, rather than one burst of twelve. Yahoo
     // answers a burst with 429s, and it drops the *later* requests in the
@@ -281,14 +276,10 @@ export async function getBankMarketData(): Promise<BankMarketData[]> {
 
     if (banks.some((b) => b.price !== null)) lastGood = banks;
 
-    return banks;
+    return NextResponse.json(banks);
   } catch {
     // Never crash the Banking tab: serve the last good payload, or a
     // well-formed array of nulls that the table renders as em dashes.
-    return lastGood ?? TICKERS.map((t) => blank(t));
+    return NextResponse.json(lastGood ?? TICKERS.map((t) => blank(t)));
   }
-}
-
-export async function GET() {
-  return NextResponse.json(await getBankMarketData());
 }

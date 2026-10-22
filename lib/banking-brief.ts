@@ -1,5 +1,4 @@
 import { RawArticle } from "./rss-fetcher";
-import { getBankMarketData } from "@/app/api/banking/market-data/route";
 
 const BANKING_PROMPT = `You are a senior banking analyst briefing a banking executive at ANZ in Melbourne. Your reader understands financial markets, follows the RBA closely, and works inside the Australian banking sector. Be direct, specific, and analytical. No filler.
 
@@ -11,17 +10,14 @@ If a Big 4 bank has announced layoffs, a restructure, or headcount changes, this
 Never bury Australian news below global content.
 
 ## Big Four Pulse
-A one-line status on each of the four banks today — price move, any announcement, anything notable. Format as a tight table:
+A one-line status on each of the four banks today — any announcement, anything notable. One row per bank, all four always present. Format as a tight table:
 
-BANK | PRICE | DAY | KEY DEVELOPMENT
+BANK | KEY DEVELOPMENT
 
-These are the live figures for this edition. Copy PRICE and DAY from here
-verbatim — do not adjust, re-round, or substitute a price you recall or infer
-from an article. If a value reads "n/a", write "n/a" in that cell.
-
-{MARKET_DATA}
-
-Only KEY DEVELOPMENT comes from the articles.
+Do not add a price or day-move column, and do not quote a share price anywhere
+in this section: live prices are shown in the tables above this brief, and a
+second set generated here would disagree with them. Where a bank has no news
+today, write "No announcement" rather than padding with market colour.
 
 ## Australian Angle
 2-4 further Australian banking items beyond the lead. Coverage areas in priority order:
@@ -50,11 +46,7 @@ Sources: AFR, Bloomberg, Reuters, RBA (rba.gov.au), APRA (apra.gov.au), ASX anno
 Tone: senior executive briefing. Direct, specific, no corporate speak.
 
 SOURCING RULES
-- Use the MARKET DATA block below for every price and day move in the Big Four
-  Pulse table. Those are live figures — quote them exactly and never estimate,
-  round differently, or infer a price from an article. Where a figure is shown
-  as "n/a", write "n/a" in the table rather than supplying a number.
-- Everything else comes from the articles below. Where you have no Australian
+- Everything comes from the articles below. Where you have no Australian
   article for a required section, say so in one line and move on — do not
   invent a restructure, a headcount, a provisioning figure or an APRA action.
 - Never reproduce article text verbatim. Paraphrase. At most one short quote
@@ -73,21 +65,6 @@ Today's date is {DATE}. The edition is {EDITION} (morning / midday / evening / m
 
 {RSS_ARTICLES}`;
 
-/** Compact, unambiguous price lines for the prompt — "n/a" where we have no figure. */
-function formatMarketData(
-  banks: { ticker: string; price: number | null; change: number | null; changePct: number | null }[]
-): string {
-  if (banks.length === 0) return "Unavailable this edition — write \"n/a\" in the PRICE and DAY columns.";
-  const n = (v: number | null, dp = 2) => (v === null ? "n/a" : v.toFixed(dp));
-  return banks
-    .map((b) => {
-      const pct = b.changePct === null ? "n/a" : `${b.changePct > 0 ? "+" : ""}${b.changePct.toFixed(2)}%`;
-      const chg = b.change === null ? "n/a" : `${b.change > 0 ? "+" : ""}${n(b.change)}`;
-      return `${b.ticker.replace(".AX", "")}: price A$${n(b.price)}, day ${chg} (${pct})`;
-    })
-    .join("\n");
-}
-
 export async function generateBankingBrief(
   rawArticles: RawArticle[],
   edition: string
@@ -105,17 +82,6 @@ export async function generateBankingBrief(
     )
     .join("\n\n");
 
-  // Never let a market-data outage take the whole brief down — the table can
-  // degrade to "n/a" while the rest of the brief still writes.
-  let marketData = "Unavailable this edition — write \"n/a\" in the PRICE and DAY columns.";
-  try {
-    marketData = formatMarketData(await getBankMarketData());
-  } catch (err) {
-    console.warn(
-      `[banking] Market data unavailable: ${err instanceof Error ? err.message : String(err)}`
-    );
-  }
-
   const today = new Date().toLocaleDateString("en-AU", {
     weekday: "long",
     day: "numeric",
@@ -125,7 +91,6 @@ export async function generateBankingBrief(
   });
 
   const prompt = BANKING_PROMPT
-    .replace("{MARKET_DATA}", marketData)
     .replace("{DATE}", today)
     .replace("{EDITION}", edition)
     .replace("{RSS_ARTICLES}", articleList);

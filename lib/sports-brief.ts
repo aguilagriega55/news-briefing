@@ -23,7 +23,13 @@ MATCHUP | DATE | PREDICTION
 One row per game, no omissions, with a predicted winner for each. Then expand on the 3-4 most consequential matchups: form, injuries, venue, weather where relevant.
 
 ## What We Learn
-1-3 tactical or strategic insights from the previous week's games. Focus on scheme trends, breakout players, coaching decisions, or patterns worth watching going forward.
+Cover the previous week in full again, this time for what each result tells us. Start with a markdown table carrying EVERY game from that same slate:
+
+MATCHUP | WHAT WE LEARN
+
+One row per game, no omissions, same matchups and order as the News table. Each row is a tactical or strategic read — scheme trend, breakout player, coaching decision, injury consequence, something that changes how you see that team going forward. Not a repeat of the score, and not "they won because they played better".
+
+Then close with 1-3 short paragraphs on the patterns that cut across those games and are worth watching from here.
 
 Sources: ESPN, NFL.com, The Athletic. Tone: intelligent, direct, no filler.
 
@@ -157,8 +163,9 @@ export async function generateSportsBrief(
     },
     body: JSON.stringify({
       model: "claude-haiku-4-5-20251001",
-      // NFL now prints two full 14-game slates as tables before any prose.
-      max_tokens: sectionId === "nfl" ? 6000 : 4000,
+      // NFL now prints three full 14-game tables — results, predictions and
+      // per-game takeaways — before any prose.
+      max_tokens: sectionId === "nfl" ? 8000 : 4000,
       messages: [{ role: "user", content: prompt }],
     }),
   });

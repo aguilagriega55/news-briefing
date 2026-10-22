@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { RSS_FEEDS } from "@/lib/rss-feeds";
-import { fetchRSSFeeds } from "@/lib/rss-fetcher";
+import { fetchRSSFeeds, SECTION_MAX_AGE_DAYS } from "@/lib/rss-fetcher";
 import { summariseWithHaiku } from "@/lib/haiku-summariser";
 import { generateBankingBrief } from "@/lib/banking-brief";
 import { generateSportsBrief, isBriefSection } from "@/lib/sports-brief";
@@ -84,7 +84,11 @@ export async function POST(req: NextRequest) {
     // 2. Fetch RSS feeds — presence already validated above
     const feeds = RSS_FEEDS[sectionId as keyof typeof RSS_FEEDS];
     console.log(`[news] Fetching RSS for ${sectionId}...`);
-    const rawArticles = await fetchRSSFeeds(feeds);
+    const rawArticles = await fetchRSSFeeds(
+      feeds,
+      undefined,
+      SECTION_MAX_AGE_DAYS[sectionId]
+    );
     console.log(`[news] Got ${rawArticles.length} raw articles for ${sectionId}`);
 
     if (rawArticles.length === 0) {

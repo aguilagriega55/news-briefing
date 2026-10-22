@@ -29,21 +29,32 @@ export type RawArticle = {
 const MAX_AGE_DAYS = 7;
 
 /**
+ * Per-section overrides of the default window. OPINION asks for pieces from
+ * the last 48 hours; the model treated that as a preference and kept picking
+ * better-argued four-day-old columns, so the cut is enforced here instead —
+ * articles outside the window never reach the summariser.
+ */
+export const SECTION_MAX_AGE_DAYS: Record<string, number> = {
+  opinion: 2,
+};
+
+/**
  * An item is stale only when it carries a date we can actually parse and that
  * date is more than MAX_AGE_DAYS old. Undated and unparseable items are kept:
  * plenty of feeds omit the field, and dropping those would empty whole
  * sections rather than fix them.
  */
-function isStale(pubDate: string, now: number): boolean {
+function isStale(pubDate: string, now: number, maxAgeDays: number): boolean {
   if (!pubDate) return false;
   const published = Date.parse(pubDate);
   if (Number.isNaN(published)) return false;
-  return now - published > MAX_AGE_DAYS * 86400_000;
+  return now - published > maxAgeDays * 86400_000;
 }
 
 export async function fetchRSSFeeds(
   feeds: { name: string; url: string }[],
-  maxPerFeed = 8
+  maxPerFeed = 8,
+  maxAgeDays = MAX_AGE_DAYS
 ): Promise<RawArticle[]> {
   // One clock for every feed, so a slow fetch can't shift its own cutoff.
   const now = Date.now();
@@ -73,11 +84,11 @@ export async function fetchRSSFeeds(
 
       // Drop stale items before the per-feed cap, not after, so a feed
       // leading with old items still contributes a full set of fresh ones.
-      const fresh = items.filter((a) => !isStale(a.pubDate, now));
+      const fresh = items.filter((a) => !isStale(a.pubDate, now, maxAgeDays));
       const dropped = items.length - fresh.length;
       if (dropped > 0) {
         console.warn(
-          `[rss] ${feed.name}: dropped ${dropped} item(s) older than ${MAX_AGE_DAYS} days`
+          `[rss] ${feed.name}: dropped ${dropped} item(s) older than ${maxAgeDays} days`
         );
       }
       return fresh.slice(0, maxPerFeed);

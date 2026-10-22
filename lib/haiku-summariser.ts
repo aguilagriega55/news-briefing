@@ -146,6 +146,8 @@ BIAS AND COVERAGE FIELDS:
 
 If the SPECIAL INSTRUCTIONS above tell you to add an extra field (e.g. "league", "competition"), include that field on EVERY object using one of the allowed values listed.
 
+The SPECIAL INSTRUCTIONS override this schema wherever the two disagree. If they redefine what a field holds — for example requiring the exact published headline in "title" rather than a rewritten one, or a byline in "source" — follow them, not the generic description above.
+
 STYLE RULES (apply to every title, summary and tag):
 - Use Australian English spelling (e.g. organise, colour, centre, defence, labour, metre).
 - Do not use any emoji.

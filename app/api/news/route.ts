@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
     //    markdown; every other section gets the JSON article-list summariser.
     let articles;
     if (sectionId === "banking") {
-      console.log(`[news] Generating banking brief from ${Math.min(rawArticles.length, 30)} articles...`);
+      console.log(`[news] Generating banking brief from ${Math.min(rawArticles.length, 45)} articles...`);
       const markdown = await generateBankingBrief(rawArticles, edition);
       articles = [{ markdown, title: "", summary: "", source: "Banking Brief" }];
     } else if (isBriefSection(sectionId)) {

@@ -167,7 +167,22 @@ export const RSS_FEEDS: Record<string, { name: string; url: string }[]> = {
     { name: "MIT Tech Review", url: "https://www.technologyreview.com/feed/" },
     { name: "Hacker News", url: "https://hnrss.org/frontpage" },
   ],
+  // The brief leads on Australian banking and must never bury it under global
+  // news, but the global trade press does not cover Big Four staffing, APRA or
+  // ASX announcements. AFR has no public feed (404) and ASX's announcements
+  // feed serves malformed XML, so the Australian lead comes from APRA direct,
+  // ABC Business, and targeted Google News queries — the same technique used
+  // for auspol. Google News links are redirects, which is fine here: this tab
+  // renders prose, not linked story cards.
   banking: [
+    // Australian banks and regulators — the lead story comes from here
+    { name: "Big Four (Google News)", url: "https://news.google.com/rss/search?q=CBA+OR+Westpac+OR+NAB+OR+ANZ+bank+Australia&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "AU Bank Jobs (Google News)", url: "https://news.google.com/rss/search?q=Australian+bank+jobs+OR+redundancies+OR+restructure+CBA+OR+NAB+OR+ANZ+OR+Westpac&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "ANZ (Google News)", url: "https://news.google.com/rss/search?q=%22ANZ%22+bank+Australia&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "APRA", url: "https://www.apra.gov.au/rss.xml" },
+    { name: "APRA (Google News)", url: "https://news.google.com/rss/search?q=APRA+Australian+Prudential+Regulation+Authority&hl=en-AU&gl=AU&ceid=AU:en" },
+    { name: "ABC Business", url: "https://www.abc.net.au/news/feed/51892/rss.xml" },
+
     // Central banks
     { name: "Federal Reserve", url: "https://www.federalreserve.gov/feeds/press_all.xml" },
     { name: "ECB News", url: "https://www.ecb.europa.eu/rss/press.html" },

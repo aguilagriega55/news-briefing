@@ -155,6 +155,65 @@ export function getSeasonalThemes(date: string = melbourneDate()): {
   return { season, themes: [season, ...new Set(festivals)] };
 }
 
+// ── Daily rotation ───────────────────────────────────────────────
+// The season is the only input that changes day to day, and on its own it is
+// not enough: asked for "three spring riddles" the model converges on the same
+// highest-probability answers every time — flower, bird, tree. Observed across
+// two consecutive runs: {flower, arroyo, bird} then {flower, árbol, bird}.
+// Rotating the subject matter by date forces genuinely different riddles, and
+// rotating the author roster keeps the excerpts off the same famous openings.
+
+const RIDDLE_SUBJECTS = [
+  "weather and the sky",
+  "animals and insects",
+  "plants, trees and gardens",
+  "food and cooking",
+  "things found in a kitchen",
+  "school, books and writing",
+  "music and instruments",
+  "the sea, rivers and rain",
+  "sport and games",
+  "tools and machines",
+  "clothes and what people wear",
+  "travel, roads and vehicles",
+  "the night sky and space",
+  "time, clocks and calendars",
+  "colour, light and shadow",
+  "houses and the things in them",
+];
+
+const EDITIONS = ["morning", "midday", "evening", "midnight"];
+
+/** Days since epoch for a YYYY-MM-DD string — the rotation's clock. */
+const dayNumber = (date: string): number =>
+  Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
+
+/**
+ * Three distinct subjects for this date and edition. Deterministic, so the
+ * same edition regenerated twice is stable, while each new day — and each
+ * edition within a day — gets a different set.
+ */
+export function subjectsFor(date: string, edition: string): string[] {
+  const editionOffset = Math.max(0, EDITIONS.indexOf(edition));
+  const base = dayNumber(date) * EDITIONS.length + editionOffset;
+  return [0, 1, 2].map(
+    (i) => RIDDLE_SUBJECTS[(base * 3 + i) % RIDDLE_SUBJECTS.length]
+  );
+}
+
+/**
+ * The full roster, rotated so a different author heads the list each day. The
+ * allowlist check still accepts anyone on it — this only shifts which authors
+ * the model reaches for first.
+ */
+export function rosterFor(date: string): PublicDomainAuthor[] {
+  const offset = dayNumber(date) % PUBLIC_DOMAIN_AUTHORS.length;
+  return [
+    ...PUBLIC_DOMAIN_AUTHORS.slice(offset),
+    ...PUBLIC_DOMAIN_AUTHORS.slice(0, offset),
+  ];
+}
+
 // ── Generation ───────────────────────────────────────────────────
 
 const PAYLOAD_SCHEMA = `{
@@ -188,9 +247,10 @@ export async function generateRiddlesAndStories(
 
   const today = melbourneDate();
   const { season, themes } = getSeasonalThemes(today);
-  const roster = PUBLIC_DOMAIN_AUTHORS.map(
-    (a) => `- ${a.name} (died ${a.died})`
-  ).join("\n");
+  const subjects = subjectsFor(today, edition);
+  const roster = rosterFor(today)
+    .map((a) => `- ${a.name} (died ${a.died})`)
+    .join("\n");
 
   const prompt = `Today is ${today} in Melbourne, Australia. This is the ${edition} edition.
 
@@ -200,6 +260,7 @@ Produce exactly 3 riddles and exactly 2 short story excerpts.
 
 RIDDLES — rules:
 - Current seasonal themes: ${themes.join(", ")}. Every riddle must draw on one of these.
+- SUBJECTS FOR TODAY — riddle 1 is about ${subjects[0]}, riddle 2 about ${subjects[1]}, riddle 3 about ${subjects[2]}. The answer to each must come from its own subject. This rotates every edition so the family does not meet the same answers twice; a generic "a flower", "a bird" or "a tree" is only acceptable if that riddle's subject actually calls for it.
 - Remember Melbourne is in the southern hemisphere: October is ${season}, not autumn.
 - Write at least ONE riddle originally in Spanish and at least ONE originally in English.
 - Each riddle must be solvable by a 13-year-old, with a single unambiguous answer. No trick questions with multiple defensible answers.

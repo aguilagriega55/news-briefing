@@ -1,4 +1,5 @@
 import { RawArticle } from "./rss-fetcher";
+import { fetchNflWeeks, formatWeek } from "./nfl-schedule";
 
 // NFL and SPORTS are editorial briefs, not article lists: the model returns
 // markdown with fixed `##` headings, rendered by SectionBrief the same way
@@ -8,15 +9,32 @@ import { RawArticle } from "./rss-fetcher";
 const NFL_PROMPT = `You are a sports journalist covering the NFL for an Australian audience with deep interest in the game. Produce three sections in this exact order, using these exact headings:
 
 ## News
-Cover this week's results, scores, standings, notable injuries, and trades. Include 3-5 stories. Each item: headline, 2-3 sentence summary, significance.
+Cover the previous week in full. Start with a markdown table of EVERY game played that week, using the slate below:
+
+MATCHUP | SCORE | NOTES
+
+One row per game, no omissions, winner's score first in the NOTES where it helps. Follow the table with 3-5 story items on the week's results, standings, notable injuries and trades. Each item: headline, 2-3 sentence summary, significance.
 
 ## Predictions
-Analyse next week's key matchups. Pick 3-4 games. For each: teams, your prediction with brief reasoning (form, injuries, venue, weather if relevant).
+Cover the following week in full. Start with a markdown table of EVERY scheduled game, using the slate below:
+
+MATCHUP | DATE | PREDICTION
+
+One row per game, no omissions, with a predicted winner for each. Then expand on the 3-4 most consequential matchups: form, injuries, venue, weather where relevant.
 
 ## What We Learn
-1-3 tactical or strategic insights from this week's games. Focus on scheme trends, breakout players, coaching decisions, or patterns worth watching going forward.
+1-3 tactical or strategic insights from the previous week's games. Focus on scheme trends, breakout players, coaching decisions, or patterns worth watching going forward.
 
-Sources: ESPN, NFL.com, The Athletic. Tone: intelligent, direct, no filler.`;
+Sources: ESPN, NFL.com, The Athletic. Tone: intelligent, direct, no filler.
+
+GAME SLATES — these are the real fixtures and final scores. Use them verbatim
+for every matchup, score and date. Never add a game, drop a game, or alter a
+score; the tables must list exactly the games below. Your own analysis goes in
+NOTES, PREDICTION and the prose — never in the factual columns.
+
+{PREVIOUS_WEEK}
+
+{FOLLOWING_WEEK}`;
 
 const SPORTS_PROMPT = `You are a sports journalist covering five sports for an Australian family audience. Produce five subsections in this exact order, using these exact headings:
 
@@ -102,8 +120,29 @@ export async function generateSportsBrief(
     timeZone: "Australia/Melbourne",
   });
 
+  // NFL covers whole slates, which RSS headlines cannot supply — the real
+  // fixtures and scores come from ESPN. A slate outage degrades that section
+  // to "unavailable" rather than failing or inventing games.
+  let withSlates = base;
+  if (sectionId === "nfl") {
+    let previous = "Previous week: unavailable this edition — say so rather than listing games.";
+    let following = "Following week: unavailable this edition — say so rather than listing games.";
+    try {
+      const weeks = await fetchNflWeeks();
+      previous = formatWeek("PREVIOUS WEEK", weeks.previous);
+      following = formatWeek("FOLLOWING WEEK", weeks.following);
+    } catch (err) {
+      console.warn(
+        `[nfl] Slate unavailable: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+    withSlates = base
+      .replace("{PREVIOUS_WEEK}", previous)
+      .replace("{FOLLOWING_WEEK}", following);
+  }
+
   const prompt =
-    base +
+    withSlates +
     "\n" +
     HOUSE_RULES.replace("{DATE}", today)
       .replace("{EDITION}", edition)
@@ -118,7 +157,8 @@ export async function generateSportsBrief(
     },
     body: JSON.stringify({
       model: "claude-haiku-4-5-20251001",
-      max_tokens: 4000,
+      // NFL now prints two full 14-game slates as tables before any prose.
+      max_tokens: sectionId === "nfl" ? 6000 : 4000,
       messages: [{ role: "user", content: prompt }],
     }),
   });

@@ -1,149 +1,148 @@
 export const SECTION_INSTRUCTIONS: Record<string, string> = {
-  latest: `Pick the 8 most urgent breaking stories across ALL topics today.
-Mix: finance, politics, Australia, sports, world affairs, tech.
-Lead with the single most important story of the day.
-Avoid duplicates across topics.`,
+  latest: `You are a senior news editor writing a global briefing for a senior executive in Melbourne. Produce exactly 7 news items from the last 24 hours — the most significant stories across politics, economics, business, and world affairs.
 
-  finance: `Pick top 5 market-moving finance stories.
-Prioritise: central bank decisions, major market moves, inflation data,
-corporate earnings, commodities (oil, gold), currency moves.
-Prefer Bloomberg and Reuters sources.
-Always include at least 1 story about Asian or Australian markets.`,
+RULES:
+- 7 items, no more, no less
+- All stories must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No story may duplicate a story covered in another tab
+- Each item: **Headline** — 2–3 sentences of context. Why it matters: one sentence.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional.
 
-  economy: `Pick top 5 global macroeconomic stories.
-This section sits above a static table of GDP, inflation and
-policy rates for the USA, China, Germany, Japan, India, UK,
-Spain, Brazil, Canada, Mexico and Australia — the stories should
-explain what is MOVING those numbers, not restate them.
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": the 2–3 sentences of context, then a final sentence beginning
+  "Why it matters: ".
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
 
-AUSTRALIA / RBA (mandatory 1 story):
-- RBA cash rate decisions, statements, minutes, speeches
-- Australian CPI, GDP, wages or unemployment prints
-- What it means for mortgages and cost of living
-- If no new data, lead with what economists expect next
+  australia: `You are a senior Australian correspondent briefing a Melbourne-based executive. Produce exactly 7 news items from the last 24 hours — the most significant stories from across Australia.
 
-CENTRAL BANKS (mandatory 1 story):
-- Fed, ECB, Bank of England, Bank of Japan decisions and guidance
-- Name the bank, the rate, the direction and the vote split
+RULES:
+- 7 items, no more, no less
+- All stories must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No story may duplicate a story covered in another tab
+- Each item: **Headline** — 2–3 sentences of context. Why it matters: one sentence.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional.
 
-DATA RELEASES (mandatory 1 story):
-- Inflation, GDP, jobs, PMI or retail prints from any major economy
-- Give the actual figure, the forecast it beat or missed, and the prior
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": the 2–3 sentences of context, then a final sentence beginning
+  "Why it matters: ".
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
 
-REMAINING STORIES:
-- China's growth, stimulus and deflation risk
-- Emerging markets, especially Brazil and Mexico
-- Trade, tariffs, commodities, currencies
-- Sovereign debt, fiscal policy, recession signals
+  auspol: `You are a senior political correspondent covering Australian federal and state politics. Produce exactly 7 news items from the last 24 hours.
 
-ALWAYS: lead with the number. Name the country and the central
-bank. Say whether the figure rose or fell and against what.
-NEVER: vague "economists are concerned" stories with no data.
+RULES:
+- 7 items, no more, no less
+- All stories must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No story may duplicate a story covered in another tab
+- Each item: **Headline** — 2–3 sentences of context. Why it matters: one sentence.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional.
+- Sources: ABC News, Guardian Australia, AFR, Sydney Morning Herald
 
-Tags: RBA | Fed | ECB | BoJ | Inflation | GDP | Rates |
-Jobs | China | Emerging Markets | Trade`,
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": the 2–3 sentences of context, then a final sentence beginning
+  "Why it matters: ".
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
 
-  politics: `Pick top 5 geopolitically significant stories.
-MUST include geographic diversity:
-- At least 1 story from Europe
-- At least 1 story from the United States
-- At least 1 story from Australia or Asia-Pacific
-- 1 global/multilateral story (UN, NATO, trade, climate)
-Prefer The Guardian and Reuters.`,
+  opinion: `You are a curator of Australian opinion and commentary. Produce exactly 7 pieces from the last 24 hours — prioritise Guardian Australia and ABC Opinion; include Crikey if needed to reach 7.
 
-  australia: `Pick top 5 Australian news stories.
-MUST include every day:
+RULES:
+- 7 items, no more, no less
+- All pieces must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No piece may duplicate a story covered in another tab
+- Each item: writer name, outlet, **Headline**, url (full https:// — only include if confirmed), 2–3 sentence summary, one sentence on significance
+- No sub-bullets, no filler phrases
+- Tone: direct. Reader is a senior professional.
 
-ECONOMIC INDICATOR (mandatory 1 story):
-- GDP growth data or projections
-- RBA interest rate decisions or commentary
-- Inflation figures (CPI, PPI)
-- Consumer sentiment index (Westpac-Melbourne Institute)
-- Business/producer confidence (NAB Business Survey)
-- Employment data, unemployment rate
-- Housing prices, construction data
-- Trade balance, current account
-- If no new data released today, use the most recent
-  figures and what economists are projecting next
-
-MELBOURNE/VICTORIA (mandatory 1 story):
-- Local politics, infrastructure, development
-- Victorian economy, business conditions
-- Melbourne cost of living, housing market
-- Local government decisions
-
-FEDERAL AUSTRALIA (mandatory 1 story):
-- Federal politics and parliament
-- National policy: energy, immigration, defence
-- Federal budget, taxation, spending
-
-GENERAL AUSTRALIA (remaining stories):
-- Major court cases, crime
-- Weather events, natural disasters
-- Culture, sport, society
-- Any major breaking Australian news
-
-Sources: ABC Australia, The Age, SMH,
-Guardian Australia, AFR for economic data.
-Tags: Economy | GDP | Sentiment | Melbourne |
-Federal | Victoria | Markets | Housing`,
-
-  auspol: `Pick 6 Australian politics stories.
-
-MANDATORY: Always cover Victorian state election (28 Nov 2026) when there is news — tag as VIC ELECTION. Ben Carroll (Labor) vs Jess Wilson (Liberal) vs One Nation surge.
-
-FEDERAL: Albanese government, Angus Taylor opposition, AUKUS, cost of living, housing, immigration, Senate crossbench.
-
-VICTORIA PRIORITY: State election polling, Victorian debt, crime, infrastructure, Ben Carroll premiership.
-
-Format: Name the politician and the impact. Include polling numbers when available.
-
-Tags: Federal | VIC ELECTION | Labor | Liberal | Greens | One Nation | AUKUS | Housing`,
-
-  opinion: `You are a curator of Australian opinion and commentary.
-Select opinion pieces, columns and essays — argument, not reporting.
-If a piece has no identifiable argument, drop it.
-
-SOURCES, in priority order:
-1. The Guardian Australia — theguardian.com/australia-news/commentisfree
-2. ABC Opinion — abc.net.au/news/opinion
-3. Crikey — crikey.com.au (where accessible)
-
-The Conversation is a fallback only: use it to reach four pieces when
-the priority outlets have not published enough qualifying commentary.
-Prefer a priority-source piece over a Conversation piece every time.
-
-RECENCY — apply this as a filter before you judge anything else:
-discard every article whose DATE is more than 48 hours before today,
-then choose from what remains. Older pieces are in the list only
-because other sections use a wider window. A better-argued piece from
-four days ago does not qualify; four strong pieces from the last 48
-hours beat six padded with stale ones.
-
-FIELD MAPPING — this section uses the standard fields differently:
+FIELD MAPPING — the JSON schema below carries these fields:
 - "title": the headline EXACTLY as published. Do not rewrite it.
-- "source": "Writer Name — Outlet" (e.g. "Katharine Murphy — The
-  Guardian Australia"). Take the writer from the article's AUTHOR line
-  where one is given; fall back to the outlet alone only when there is
-  no AUTHOR and no byline in the text.
-- "url": copy the article's URL from its URL line, character for
-  character. Never edit, shorten, guess or construct a URL, and never
-  carry one over from a different article. If an article has no URL
-  line, do not select it — a piece a reader cannot open is worse than
-  one fewer piece.
-- "summary": 2-3 sentences on the core argument the writer is making,
-  then one final sentence beginning "Why it matters: " explaining its
-  relevance right now.
-- "story_type": "opinion" for every piece (or "analysis" where that is
-  plainly the better fit).
+- "source": "Writer Name — Outlet". Take the writer from the article's AUTHOR
+  line where one is given; fall back to the outlet alone only when there is no
+  AUTHOR and no byline in the text.
+- "url": copy the article's URL from its URL line, character for character.
+  Never edit, shorten, guess or construct a URL. If an article has no URL line,
+  do not select it.
+- "summary": the 2–3 sentence summary, then a final sentence beginning
+  "Why it matters: ".
+- "story_type": "opinion" (or "analysis" where that is plainly the better fit).
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
 
-MIX: cover federal politics, state politics, social issues and culture
-— not several pieces on the same story. Favour pieces making an
-argument over pieces recapping an event, so this tab does not simply
-restate what the AUSTRALIA and AU POLITICS tabs already carried.
+  politics: `You are a senior international political correspondent. Produce exactly 7 news items from the last 24 hours covering global politics, geopolitics, elections, and international relations — excluding Australian domestic politics.
 
-Tag: choose exactly ONE of these per piece, never a combination —
-Federal, State, Social, Culture, Media, Economy`,
+RULES:
+- 7 items, no more, no less
+- All stories must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No story may duplicate a story covered in another tab
+- Each item: **Headline** — 2–3 sentences of context. Why it matters: one sentence.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional.
+
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": the 2–3 sentences of context, then a final sentence beginning
+  "Why it matters: ".
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
+
+  finance: `You are a senior markets correspondent. Produce exactly 7 news items from the last 24 hours covering global financial markets, currencies, commodities, and central bank activity.
+
+RULES:
+- 7 items, no more, no less
+- All stories must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No story may duplicate a story covered in another tab
+- Each item: **Headline** — 2–3 sentences of context. Why it matters: one sentence.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional.
+- Sources: Bloomberg, Reuters, AFR, WSJ
+
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": the 2–3 sentences of context, then a final sentence beginning
+  "Why it matters: ".
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
+
+  economy: `You are a senior economics correspondent. Produce exactly 7 news items from the last 24 hours covering macroeconomics, GDP, inflation, employment, trade, and fiscal policy — with an Australian lens where relevant.
+
+RULES:
+- 7 items, no more, no less
+- All stories must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No story may duplicate a story covered in another tab
+- Each item: **Headline** — 2–3 sentences of context. Why it matters: one sentence.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional.
+
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": the 2–3 sentences of context, then a final sentence beginning
+  "Why it matters: ".
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
+
+  business: `You are a senior business correspondent. Produce exactly 7 news items from the last 24 hours covering corporate strategy, M&A, executive moves, earnings, and industry shifts — with an Australian focus where relevant.
+
+RULES:
+- 7 items, no more, no less
+- All stories must be published within the last 24 hours — skip anything older
+- Item 1 only: include one relevant image. Items 2–7: no images
+- No story may duplicate a story covered in another tab
+- Each item: **Headline** — 2–3 sentences of context. Why it matters: one sentence.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional.
+
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": the 2–3 sentences of context, then a final sentence beginning
+  "Why it matters: ".
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
 
   worldcup: `Pick exactly 6 stories about the FIFA World Cup 2026.
 Structure every story by a specific national team — name the country
@@ -171,12 +170,14 @@ result or next scheduled fixture.
 
 Add "competition" field to every article: "World Cup".`,
 
+
   tech: `Pick top 5 AI and technology stories.
 MUST include:
 - At least 2 stories about AI (models, research, regulation, company moves)
 - At least 1 story about Big Tech (Apple, Google, Meta, Microsoft, Amazon, Nvidia)
 - 1-2 stories on broader tech: startups, cybersecurity, semiconductors, policy
 Prefer The Verge, Wired, Ars Technica.`,
+
 
   banking: `Pick 6 Australian banking stories only.
 ONLY about: CBA, ANZ, NAB, Westpac, Macquarie,
@@ -185,42 +186,6 @@ Reject JPMorgan, Goldman, Fed, BoJ, ECB, Bank of England.
 RBA news always beats international bank news.
 Tags: CBA | ANZ | NAB | Westpac | RBA | Housing`,
 
-  running: `Pick top 5 stories for a Melbourne-based runner, swimmer and cyclist.
-This person trains regularly across all three disciplines
-and competes in road races, triathlons and cycling events.
-
-MUST prioritise articles that are DIRECTLY USEFUL to an active athlete:
-- Training methods, periodisation, intervals, threshold work
-- Recovery, sleep, nutrition, injury prevention
-- Gear reviews: running shoes, wetsuits, tri bikes, power meters
-- Race previews and results for events they might enter:
-  Ironman Australia, Ironman 70.3, Melbourne Marathon,
-  Gold Coast Marathon, Around the Bay, triathlons
-- Elite performances that inspire: Kona, World Triathlon Series,
-  Tour de France, World Athletics Marathon Majors
-- Australian swimming, cycling and running news
-- Science: VO2 max, lactate threshold, heat adaptation, altitude
-
-AVOID: pure spectator sports news, generic fitness lifestyle fluff,
-celebrity athletes unrelated to endurance, gear they can't use.
-
-Tag: Run | Swim | Cycle | Triathlon | Science | Race | Gear | Recovery`,
-
-  business: `Pick the top 5 Australian business and small business stories.
-Focus SPECIFICALLY on:
-- Australian small business news (regulations, grants, tax, costs)
-- ASX listed company news and earnings
-- Australian startup and entrepreneurship stories
-- Retail, hospitality, construction sector news in Australia
-- RBA decisions and their impact on Australian businesses
-- Cost of doing business: wages, rents, supply chain
-- State government business policy (especially Victoria)
-- Australian fintech and innovation
-
-Always include at least 1 small business story (not just big corporations).
-Always include at least 1 Victorian/Melbourne business story.
-Sources: AFR, SmartCompany, ABC Business, Business Insider AU.
-Tag each: ASX | Small Business | Retail | Startup | Policy | Economy`,
 
   afl: `You are writing the AFL section for an Australian
 family in Melbourne. This is finals season — every

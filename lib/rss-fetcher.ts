@@ -35,7 +35,16 @@ const MAX_AGE_DAYS = 7;
  * articles outside the window never reach the summariser.
  */
 export const SECTION_MAX_AGE_DAYS: Record<string, number> = {
-  opinion: 2,
+  // Every news tab briefs on the last 24 hours, so the cut is enforced here
+  // rather than left to the model, which treated it as a preference.
+  latest: 1,
+  australia: 1,
+  auspol: 1,
+  opinion: 1,
+  politics: 1,
+  finance: 1,
+  economy: 1,
+  business: 1,
 };
 
 /**

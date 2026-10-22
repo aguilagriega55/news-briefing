@@ -14,7 +14,7 @@ export type Edition = "morning" | "midday" | "evening" | "midnight";
 // SECTIONS without being registered here.
 const SECTION_IDS = [
   "latest", "australia", "politics", "opinion", "finance",
-  "business", "banking", "nfl", "worldcup", "sports", "running",
+  "business", "banking", "nfl", "worldcup", "sports",
   // Generated rather than RSS-backed, but it runs through /api/news like the
   // rest so it gets the same per-edition cache row.
   "riddles",

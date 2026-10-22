@@ -187,7 +187,7 @@ No markdown, no code fences, no explanation. Only the JSON array.`;
   // Haiku can't supply); Haiku's per-article guess only fills the gaps for
   // outlets the registry doesn't know. "unknown" is dropped entirely so the UI
   // can still tell "no rating" apart from a real one.
-  return articles.map((raw) => {
+  return articles.map((raw, index) => {
     const biasRating = getBias(raw.source);
 
     // Normalise onto one shape before resolving: `bias` holds the registry's
@@ -203,7 +203,24 @@ No markdown, no code fences, no explanation. Only the JSON array.`;
       article.bias ?? // from registry
       mapToFivePoint(article.haikuBias); // fallback from Haiku
 
-    const match = rawArticles.find((r) => r.source === article.source && r.image);
+    // Lead story only. The brief carries one image at the top and runs the
+    // rest as text — a thumbnail on every row turns the tab into a gallery.
+    // Enforced here rather than in the prompt because the model never picks
+    // the image: it is matched from the RSS item below.
+    //
+    // Matched on the article's own URL first. Falling back to the outlet alone
+    // can attach a different story's photograph to this headline, which is
+    // worse than running the lead without one — so the outlet fallback only
+    // applies when the lead carries no URL to match on.
+    const match =
+      index !== 0
+        ? undefined
+        : (article.url
+            ? rawArticles.find((r) => r.link && r.link === article.url && r.image)
+            : undefined) ??
+          (article.url
+            ? undefined
+            : rawArticles.find((r) => r.source === article.source && r.image));
     return {
       ...article,
       bias: resolvedBias,

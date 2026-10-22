@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from "react";
-import { SECTIONS, getVisibleSections, SUB_TABS } from "@/lib/sections";
+import { SECTIONS, getVisibleSections } from "@/lib/sections";
 import { Article } from "@/lib/supabase";
 import LeadStory from "@/components/LeadStory";
 import StoryRow from "@/components/StoryRow";
-import SubTabNav from "@/components/SubTabNav";
 import RiddlesPanel from "@/components/RiddlesPanel";
 import SectionBrief from "@/components/SectionBrief";
 import EconomyTable from "@/app/components/EconomyTable";
@@ -165,7 +164,6 @@ export default function Home() {
   const [results, setResults] = useState<Record<string, SectionResult>>(() => initResults(SECTIONS));
   const [refreshing, setRefreshing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
-  const [activeSubTab, setActiveSubTab] = useState<string>("all");
 
   const fetchSection = useCallback(async (sectionId: string, ed: Edition) => {
     setResults((prev) => ({
@@ -215,7 +213,6 @@ export default function Home() {
   useEffect(() => {
     setResults(initResults(visibleSections));
     setActiveFilter(null);
-    setActiveSubTab("all");
     visibleSections.forEach((s) => fetchSection(s.id, edition));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edition]);
@@ -224,7 +221,6 @@ export default function Home() {
     setRefreshing(true);
     setResults(initResults(visibleSections));
     setActiveFilter(null);
-    setActiveSubTab("all");
     await Promise.all(visibleSections.map((s) => fetchSection(s.id, edition)));
     setRefreshing(false);
   }
@@ -232,8 +228,7 @@ export default function Home() {
   function selectTab(id: string) {
     setActiveTab(id);
     setActiveFilter(null);
-    setActiveSubTab("all");
-  }
+    }
 
   const section = visibleSections.find((s) => s.id === activeTab) ?? visibleSections[0];
   const result = results[section.id];
@@ -259,20 +254,6 @@ export default function Home() {
     return result.articles.filter((a) => a.tag === activeFilter);
   }, [result.articles, activeFilter]);
 
-  // FOOTBALL / SPORTS sub-tabs filter the list by the structured field the
-  // summariser attaches (competition / league). "all" (or any section without
-  // sub-tabs) passes the list through unchanged.
-  const subTabs = SUB_TABS[section.id];
-  const subFilteredArticles = useMemo(() => {
-    if (!subTabs) return filteredArticles;
-    const def = subTabs.find((t) => t.id === activeSubTab) ?? subTabs[0];
-    if (!def.field || !def.values) return filteredArticles;
-    const { field, values } = def;
-    return filteredArticles.filter((a) => {
-      const v = a[field];
-      return typeof v === "string" && values.includes(v);
-    });
-  }, [filteredArticles, subTabs, activeSubTab]);
 
   const formattedTime = result.fetched_at
     ? new Date(result.fetched_at).toLocaleTimeString("en-AU", {
@@ -511,21 +492,13 @@ export default function Home() {
           {/* Articles */}
           {result.state === "loaded" && !isBriefTab && section.id !== "riddles" && section.id !== "banking" && section.id !== "worldcup" && (
             <div style={{ margin: "0 -16px" }}>
-              {subTabs && (
-                <SubTabNav
-                  tabs={subTabs}
-                  active={activeSubTab}
-                  accent={section.color}
-                  onSelect={setActiveSubTab}
-                />
-              )}
-              {subFilteredArticles.length === 0 && (
+              {filteredArticles.length === 0 && (
                 <p style={styles.emptyFilter}>
-                  {subTabs ? "No stories in this section yet." : "No stories match this filter."}
+                  No stories match this filter.
                 </p>
               )}
-              {subFilteredArticles[0] && <LeadStory article={subFilteredArticles[0]} />}
-              {subFilteredArticles.slice(1).map((article, i) => (
+              {filteredArticles[0] && <LeadStory article={filteredArticles[0]} />}
+              {filteredArticles.slice(1).map((article, i) => (
                 <StoryRow key={i} article={article} />
               ))}
             </div>

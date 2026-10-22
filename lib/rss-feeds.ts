@@ -199,15 +199,6 @@ export const RSS_FEEDS: Record<string, { name: string; url: string }[]> = {
     { name: "WSJ Markets", url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml" },
     { name: "MarketWatch", url: "https://feeds.marketwatch.com/marketwatch/topstories/" },
   ],
-  running: [
-    { name: "Triathlete Magazine", url: "https://www.triathlete.com/feed/" },
-    { name: "Trirating", url: "https://trirating.com/feed/" },
-    { name: "SwimSwam", url: "https://swimswam.com/feed/" },
-    { name: "Swim England", url: "https://www.swimming.org/swimengland/feed/" },
-    { name: "VeloNews", url: "https://velonews.com/feed/" },
-    { name: "Cycling News", url: "https://www.cyclingnews.com/rss/" },
-    { name: "Runner's World", url: "https://www.runnersworld.com/rss/all.xml/" },
-  ],
   business: [
     { name: "SmartCompany", url: "https://www.smartcompany.com.au/feed/" },
     { name: "Dynamic Business", url: "https://dynamicbusiness.com.au/feed" },

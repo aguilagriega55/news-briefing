@@ -18,7 +18,6 @@ export const SECTIONS: Section[] = [
   { id: "nfl",       label: "NFL",       color: "#dc2626", sources: "ESPN · NFL.com · The Athletic" },
   { id: "worldcup",  label: "WORLD CUP", color: "#ca8a04", sources: "FIFA · BBC · ESPN · MARCA" },
   { id: "sports",    label: "SPORTS",    color: "#9333ea", sources: "F1 · Football · AFL · Rugby · Cricket" },
-  { id: "running",   label: "RUNNING",   color: "#16a34a", sources: "Triathlete · SwimSwam · Cycling News · Runner's World" },
   { id: "riddles",   label: "RIDDLES & STORIES", color: "#7c2d12", sources: "Seasonal riddles · Public-domain literature" },
 ];
 
@@ -26,42 +25,21 @@ export const SECTIONS: Section[] = [
 export const sections = SECTIONS;
 
 export const STORY_COUNT: Record<string, number> = {
-  latest: 8,
-  australia: 5,
-  auspol: 6,
-  // The brief asks for 4-6 pieces; the summariser takes one exact number.
-  opinion: 5,
-  politics: 5,
-  finance: 5,
-  economy: 5,
-  business: 5,
+  // The editorial brief for every news tab is exactly 7 items.
+  latest: 7,
+  australia: 7,
+  auspol: 7,
+  opinion: 7,
+  politics: 7,
+  finance: 7,
+  economy: 7,
+  business: 7,
   banking: 5,
   worldcup: 6,
   afl: 6,
-  running: 5,
 };
 // NFL and SPORTS have no entry: they render as markdown briefs (lib/sports-brief.ts),
 // not as a fixed-count article list.
-
-// ── Sub-tab navigation ───────────────────────────────────────
-// Each non-"all" sub-tab filters a section's already-summarised article list by
-// a structured field the Haiku summariser emits. "all" has no filter and always
-// shows the full list, so a tab still works if the model omits a field.
-//
-// Currently empty: the two sections that used it (the old FOOTBALL tab, by
-// `competition`, and SPORTS, by `league`) are now editorial markdown briefs
-// with no article list to filter — their sports are `##` headings inside the
-// brief instead. The type and the lookup in app/page.tsx are kept so a future
-// article-backed section can opt back in. WORLD CUP is unaffected: its panel
-// drives SubTabNav from its own tab list, not from here.
-export type SubTab = {
-  id: string;
-  label: string;
-  field?: "league" | "competition";
-  values?: string[];
-};
-
-export const SUB_TABS: Record<string, SubTab[]> = {};
 
 export const RIDDLES_SECTION_ID = "riddles";
 

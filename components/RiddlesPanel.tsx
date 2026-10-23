@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Riddle, RiddlesPayload, StoryExcerpt } from "@/lib/riddles-generator";
+import { Challenge, Riddle, RiddlesPayload, StoryExcerpt } from "@/lib/riddles-generator";
 
 interface RiddlesPanelProps {
   payload: RiddlesPayload;
@@ -157,6 +157,130 @@ function RiddleCard({ riddle, index }: { riddle: Riddle; index: number }) {
   );
 }
 
+/**
+ * One intellectual challenge. Two stages rather than the riddles' one: a hint
+ * that narrows the problem, then the answer with its reasoning. Hover-peek is
+ * deliberately absent here — these are meant to be sat with, and a stray
+ * mouse-over giving the game away would defeat the point.
+ */
+function ChallengeCard({ challenge, index }: { challenge: Challenge; index: number }) {
+  const [hint, setHint] = useState(false);
+  const [answer, setAnswer] = useState(false);
+
+  const pill = (active: boolean): React.CSSProperties => ({
+    display: "inline-flex",
+    alignItems: "center",
+    minHeight: "32px",
+    padding: "0 12px",
+    marginRight: "8px",
+    border: "1px solid",
+    borderColor: active ? "#7c2d12" : "#ddd",
+    borderRadius: "16px",
+    background: active ? "#7c2d12" : "#fff",
+    color: active ? "#fff" : "#666",
+    fontFamily: "var(--font-mono)",
+    fontSize: "11px",
+    letterSpacing: "0.06em",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+  });
+
+  return (
+    <div style={{ padding: "16px", borderBottom: "1px solid #e5e5e5" }}>
+      <div style={{ display: "flex", gap: "6px", alignItems: "center", marginBottom: "10px" }}>
+        <span style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: "10px",
+          color: "#7c2d12",
+          letterSpacing: "0.08em",
+          fontWeight: 700,
+        }}>
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <Chip>{challenge.type}</Chip>
+        <Chip>{LANGUAGE_LABELS[challenge.language] ?? challenge.language}</Chip>
+      </div>
+
+      <p style={{
+        fontFamily: "'Playfair Display', serif",
+        fontSize: "18px",
+        lineHeight: 1.5,
+        color: "#000",
+        margin: "0 0 8px",
+        whiteSpace: "pre-line",
+      }}>
+        {challenge.challenge}
+      </p>
+
+      {challenge.translation && (
+        <p style={{
+          fontFamily: "var(--font-ui)",
+          fontSize: "13px",
+          lineHeight: 1.5,
+          color: "#888",
+          fontStyle: "italic",
+          margin: "0 0 12px",
+          whiteSpace: "pre-line",
+        }}>
+          {challenge.translation}
+        </p>
+      )}
+
+      <div>
+        {challenge.hint && (
+          <button onClick={() => setHint((v) => !v)} aria-expanded={hint} style={pill(hint)}>
+            {hint ? "Hint" : "Show hint"}
+          </button>
+        )}
+        <button onClick={() => setAnswer((v) => !v)} aria-expanded={answer} style={pill(answer)}>
+          {answer ? "Answer" : "Reveal answer"}
+        </button>
+      </div>
+
+      {hint && challenge.hint && (
+        <p style={{
+          fontFamily: "var(--font-ui)",
+          fontSize: "14px",
+          lineHeight: 1.5,
+          color: "#555",
+          margin: "10px 0 0",
+        }}>
+          {challenge.hint}
+        </p>
+      )}
+
+      {answer && (
+        <div style={{ paddingTop: "10px" }}>
+          <p style={{
+            fontFamily: "var(--font-ui)",
+            fontSize: "15px",
+            lineHeight: 1.5,
+            fontWeight: 700,
+            color: "#000",
+            margin: 0,
+            whiteSpace: "pre-line",
+          }}>
+            {challenge.answer}
+          </p>
+          {challenge.answer_translation && challenge.answer_translation !== challenge.answer && (
+            <p style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: "13px",
+              lineHeight: 1.5,
+              color: "#888",
+              fontStyle: "italic",
+              margin: "4px 0 0",
+              whiteSpace: "pre-line",
+            }}>
+              {challenge.answer_translation}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StoryCard({ story }: { story: StoryExcerpt }) {
   // The generator is asked for blank-line-separated paragraphs; fall back to
   // the whole excerpt as one paragraph if it didn't oblige.
@@ -225,7 +349,7 @@ function StoryCard({ story }: { story: StoryExcerpt }) {
 }
 
 export default function RiddlesPanel({ payload }: RiddlesPanelProps) {
-  const { themes, riddles, stories } = payload;
+  const { themes, weather, riddles, challenges = [], stories } = payload;
 
   return (
     <div style={{ margin: "0 -16px" }}>
@@ -237,12 +361,37 @@ export default function RiddlesPanel({ payload }: RiddlesPanelProps) {
         </div>
       )}
 
+      {weather && (
+        <p style={{
+          padding: "8px 16px 0",
+          margin: 0,
+          fontFamily: "var(--font-ui)",
+          fontSize: "13px",
+          lineHeight: 1.5,
+          color: "#888",
+          fontStyle: "italic",
+        }}>
+          {weather}
+        </p>
+      )}
+
       <div style={{ padding: "0 16px" }}>
         <Divider label={`${riddles.length} Riddles`} />
       </div>
       {riddles.map((r, i) => (
         <RiddleCard key={i} riddle={r} index={i} />
       ))}
+
+      {challenges.length > 0 && (
+        <>
+          <div style={{ padding: "0 16px" }}>
+            <Divider label="Intellectual Challenges" />
+          </div>
+          {challenges.map((c, i) => (
+            <ChallengeCard key={i} challenge={c} index={i} />
+          ))}
+        </>
+      )}
 
       {stories.length > 0 && (
         <>

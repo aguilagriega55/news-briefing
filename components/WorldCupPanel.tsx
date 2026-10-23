@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { Article } from "@/lib/supabase";
 import type { WorldCupData, WcFixture } from "@/lib/worldcup-data";
-import SubTabNav, { SubTabItem } from "./SubTabNav";
 import StoryRow from "./StoryRow";
 
-// ── WORLD CUP tab: structured subtabs ────────────────────────
+// ── WORLD CUP tab: one flat page, all panes stacked ──────────
 // NEWS renders the live RSS → Haiku briefing. FIXTURES / RESULTS / STANDINGS /
 // KNOCKOUTS / FORECAST render structured data from /api/worldcup
 // (football-data.org + the-odds-api). Panes fall back to an "awaiting feed"
@@ -18,15 +17,6 @@ const ACCENT = "#ca8a04";
 const PIN_BG = "#fdf6e3";
 
 type SectionState = "idle" | "loading" | "loaded" | "error";
-
-const ALL_SUBTABS: SubTabItem[] = [
-  { id: "news",      label: "NEWS" },
-  { id: "fixtures",  label: "FIXTURES & ODDS" },
-  { id: "results",   label: "LATEST RESULTS" },
-  { id: "standings", label: "GROUP STANDINGS" },
-  { id: "knockouts", label: "KNOCKOUTS" },
-  { id: "forecast",  label: "FORECAST" },
-];
 
 function fmtAEST(utc: string): string {
   try {
@@ -97,10 +87,6 @@ export default function WorldCupPanel({
   articles?: Article[];
   state?: SectionState;
 }) {
-  const subtabs = ALL_SUBTABS;
-
-  const [active, setActive] = useState<string>("news");
-  const current = subtabs.find((t) => t.id === active) ?? subtabs[0];
 
   // Structured data (fixtures/results/standings/knockouts/forecast).
   const [data, setData] = useState<WorldCupData | null>(null);
@@ -134,11 +120,9 @@ export default function WorldCupPanel({
 
   return (
     <div style={{ margin: "0 -16px" }}>
-      <SubTabNav tabs={subtabs} active={current.id} accent={ACCENT} onSelect={setActive} />
 
       <div style={styles.pane}>
-        {current.id === "news" && (
-          <>
+        <section style={styles.section}>
             <PaneHeading title="World Cup news" sub="Live RSS coverage · Mexico and Australia prioritised" />
             {(state === "idle" || state === "loading") && <Pending>Loading the latest World Cup news…</Pending>}
             {state === "error" && (
@@ -154,11 +138,9 @@ export default function WorldCupPanel({
                 ))}
               </div>
             )}
-          </>
-        )}
+        </section>
 
-        {current.id === "fixtures" && (
-          <>
+        <section style={styles.section}>
             <PaneHeading title="Fixtures &amp; odds" sub="Upcoming group games · kickoff in Melbourne time · decimal odds (UK median)" />
             {structured(() =>
               data!.fixtures.length === 0 ? (
@@ -183,11 +165,9 @@ export default function WorldCupPanel({
                 </>
               )
             )}
-          </>
-        )}
+        </section>
 
-        {current.id === "results" && (
-          <>
+        <section style={styles.section}>
             <PaneHeading title="Latest results" sub="Most recent final scores" />
             {structured(() =>
               data!.results.length === 0 ? (
@@ -207,11 +187,9 @@ export default function WorldCupPanel({
                 />
               )
             )}
-          </>
-        )}
+        </section>
 
-        {current.id === "standings" && (
-          <>
+        <section style={styles.section}>
             <PaneHeading title="Group standings" sub="All groups · Mexico and Australia highlighted and pinned first" />
             {structured(() =>
               data!.standings.length === 0 ? (
@@ -233,11 +211,9 @@ export default function WorldCupPanel({
                 </div>
               )
             )}
-          </>
-        )}
+        </section>
 
-        {current.id === "knockouts" && (
-          <>
+        <section style={styles.section}>
             <PaneHeading title="Knockouts" sub="Bracket fixtures from the round of 32 onwards" />
             {structured(() =>
               data!.knockouts.length === 0 ? (
@@ -259,11 +235,9 @@ export default function WorldCupPanel({
                 />
               )
             )}
-          </>
-        )}
+        </section>
 
-        {current.id === "forecast" && (
-          <>
+        <section style={styles.section}>
             <PaneHeading title="Forecast" sub="Implied title-win probability from outright odds · Mexico and Australia highlighted" />
             {structured(() =>
               !data!.oddsAvailable || data!.forecast.length === 0 ? (
@@ -278,14 +252,17 @@ export default function WorldCupPanel({
                 />
               )
             )}
-          </>
-        )}
+        </section>
       </div>
     </div>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
+  section: {
+    paddingTop: "4px",
+    marginBottom: "26px",
+  },
   pane: {
     padding: "16px",
   },

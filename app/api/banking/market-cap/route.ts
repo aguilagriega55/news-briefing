@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAsxSessionOpen } from "@/lib/asx-session";
 
 // Route handlers are not cached by default in this Next version; the hourly
 // caching that matters here is on the upstream calls (see `next.revalidate`
@@ -115,17 +116,23 @@ async function buildBank(bank: (typeof BANKS)[number]): Promise<BankQuote> {
   const a = asx.status === "fulfilled" ? asx.value : null;
 
   // Price, in order of preference: Yahoo's live quote, then the ASX bid/ask
-  // midpoint, then the previous close as a last resort.
+  // midpoint, then the previous close as a last resort. The midpoint is only
+  // admissible during a session — outside one it is two stale quotes averaged
+  // together, which is an estimate, not a price. That matters doubly here:
+  // market cap is price x shares, so an interpolated price silently becomes an
+  // interpolated market cap.
+  const sessionOpen = isAsxSessionOpen();
   const asxMid =
     a && a.bid !== null && a.ask !== null && a.bid > 0 && a.ask > 0
       ? (a.bid + a.ask) / 2
       : null;
-  const price = y?.price ?? asxMid ?? a?.prevClose ?? null;
+  const price = y?.price ?? (sessionOpen ? asxMid : null) ?? a?.prevClose ?? null;
 
   // True only when `price` reflects current trading. If we are showing a
   // previous close, there is no day move to report — it must stay null and
   // render as a dash. Computing it anyway would yield a fake 0.00% flat day.
-  const priceIsLive = y?.price !== null && y?.price !== undefined ? true : asxMid !== null;
+  const priceIsLive =
+    y?.price !== null && y?.price !== undefined ? true : asxMid !== null && sessionOpen;
 
   const baseline = a?.prevClose ?? y?.prevClose ?? null;
 

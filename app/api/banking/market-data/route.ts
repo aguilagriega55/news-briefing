@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAsxSessionOpen } from "@/lib/asx-session";
 
 // Matches the sibling market-cap route: the hourly caching that keeps us under
 // Yahoo's rate limit lives on the upstream calls via `next.revalidate`, not on
@@ -17,6 +18,11 @@ export type BankMarketData = {
   dividendYield: number | null;
   /** Extra field: the Market tab has a YTD Change row and no other source for it. */
   ytdChangePct: number | null;
+  /**
+   * Whether `price` is a traded/live figure or the previous close. The table
+   * labels the latter rather than implying the number is current.
+   */
+  pricedAt: "live" | "previous-close" | null;
 };
 
 const TICKERS = ["CBA.AX", "NAB.AX", "WBC.AX", "ANZ.AX"] as const;
@@ -188,17 +194,21 @@ function assembleBank(
   const meta: ChartMeta = d?.meta ?? {};
 
   // Price, in order of preference: Yahoo's live quote, then the ASX bid/ask
-  // midpoint, then the previous close as a last resort.
+  // midpoint, then the previous close as a last resort. The midpoint is only
+  // admissible during a session — outside one it is two stale quotes averaged
+  // together, which is an estimate, not a price.
+  const sessionOpen = isAsxSessionOpen();
   const asxMid =
     a && a.bid !== null && a.ask !== null && a.bid > 0 && a.ask > 0
       ? (a.bid + a.ask) / 2
       : null;
-  const price = num(meta.regularMarketPrice) ?? asxMid ?? a?.prevClose ?? null;
+  const liveQuote = num(meta.regularMarketPrice);
+  const price = liveQuote ?? (sessionOpen ? asxMid : null) ?? a?.prevClose ?? null;
 
   // True only when `price` reflects current trading. If we are showing a
   // previous close there is no day move to report — it must stay null and
   // render as a dash rather than a fake 0.00% flat day.
-  const priceIsLive = num(meta.regularMarketPrice) !== null || asxMid !== null;
+  const priceIsLive = liveQuote !== null || (asxMid !== null && sessionOpen);
   const baseline = a?.prevClose ?? num(meta.chartPreviousClose);
 
   let change: number | null = null;
@@ -232,6 +242,7 @@ function assembleBank(
     pe: round(a?.pe ?? null, 1),
     dividendYield: round(a?.dividendYield ?? null, 2),
     ytdChangePct: round(ytdChangePct, 2),
+    pricedAt: price === null ? null : priceIsLive ? "live" : "previous-close",
   };
 }
 
@@ -245,6 +256,7 @@ const blank = (ticker: string): BankMarketData => ({
   pe: null,
   dividendYield: null,
   ytdChangePct: null,
+  pricedAt: null,
 });
 
 /** Fulfilled value, or null — `Promise.allSettled` results, flattened. */

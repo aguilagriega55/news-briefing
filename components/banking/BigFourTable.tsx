@@ -34,6 +34,7 @@ type MarketDataRow = {
   low52w: number | null;
   pe: number | null;
   dividendYield: number | null;
+  pricedAt: "live" | "previous-close" | null;
 };
 
 type Row = {
@@ -46,6 +47,7 @@ type Row = {
   dividendYield: number | null;
   high52w: number | null;
   low52w: number | null;
+  pricedAt: "live" | "previous-close" | null;
 };
 
 const TICKERS = ["CBA.AX", "ANZ.AX", "NAB.AX", "WBC.AX"] as const;
@@ -97,6 +99,19 @@ function asAtLabel(d: Date): string {
       .formatToParts(d)
       .find((p) => p.type === "timeZoneName")?.value ?? "AEST";
   return `As at ${time} ${zone} · ASX · not financial advice`;
+}
+
+/**
+ * Footer label. Outside a trading session the figures are the previous close,
+ * and saying "As at <now>" over them reads as live data — the editorial
+ * accuracy gate requires stale figures to be flagged inline, not just implied
+ * by a null day move.
+ */
+function sourceLabel(d: Date, pricedAt: Row["pricedAt"]): string {
+  const base = asAtLabel(d);
+  return pricedAt === "previous-close"
+    ? base.replace(" · ASX · ", " · ASX, at last close · ")
+    : base;
 }
 
 const th: React.CSSProperties = {
@@ -179,12 +194,16 @@ export default function BigFourTable() {
               // market-data is the same source the banking brief reads, so
               // prefer it and let market-cap fill in only when it is absent.
               price: d?.price ?? c?.price ?? null,
-              changePct: d?.changePct ?? c?.changePct ?? null,
+              // market-data nulls changePct deliberately when the price is
+              // not live, so `??` must not reach past it to market-cap: that
+              // would reinstate exactly the stale day move this guards.
+              changePct: d ? d.changePct : c?.changePct ?? null,
               marketCap: c?.marketCap ?? null,
               pe: d?.pe ?? null,
               dividendYield: d?.dividendYield ?? null,
               high52w: d?.high52w ?? null,
               low52w: d?.low52w ?? null,
+              pricedAt: d?.pricedAt ?? null,
             };
           })
         );
@@ -211,6 +230,7 @@ export default function BigFourTable() {
         dividendYield: null,
         high52w: null,
         low52w: null,
+        pricedAt: null,
       }))
     : rows;
 
@@ -250,7 +270,7 @@ export default function BigFourTable() {
                 <th style={thNum}>Price</th>
                 <th style={thNum}>Day</th>
                 <th style={thNum}>Mkt Cap</th>
-                <th style={thNum}>P/E</th>
+                <th style={thNum}>P/E (TTM)</th>
                 <th style={thNum}>Yield</th>
                 <th style={thNum}>52W Range</th>
               </tr>
@@ -304,7 +324,9 @@ export default function BigFourTable() {
         </div>
       </div>
       <div style={{ marginTop: 5, fontSize: 10, color: "#999" }}>
-        {skeleton || !asAt ? "Loading ASX prices…" : asAtLabel(asAt)}
+        {skeleton || !asAt
+          ? "Loading ASX prices…"
+          : sourceLabel(asAt, display[0]?.pricedAt ?? null)}
       </div>
     </div>
   );

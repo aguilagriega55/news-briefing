@@ -34,12 +34,11 @@ export const STORY_COUNT: Record<string, number> = {
   finance: 7,
   economy: 7,
   business: 7,
-  banking: 5,
   worldcup: 6,
-  afl: 6,
 };
-// NFL and SPORTS have no entry: they render as markdown briefs (lib/sports-brief.ts),
-// not as a fixed-count article list.
+// BANKING, NFL and SPORTS have no entry: they render as markdown briefs
+// (lib/banking-brief.ts, lib/sports-brief.ts), not as a fixed-count article
+// list, so a count here would be read by nothing.
 
 export const RIDDLES_SECTION_ID = "riddles";
 

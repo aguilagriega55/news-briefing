@@ -19,6 +19,14 @@ in this section: live prices are shown in the tables above this brief, and a
 second set generated here would disagree with them. Where a bank has no news
 today, write "No announcement" rather than padding with market colour.
 
+Valuation multiples (P/E, price-to-book, dividend yield) and broker price
+targets may be cited ONLY if a retrieved article states them, and must carry
+their basis and date inline — "trailing" or "one-year forward", plus the as-at
+date. Never present a broker preview or analyst estimate as a live figure, and
+never pair a multiple from one date with a price from another: a forward P/E
+struck months ago against today's price reads as a bargain that does not
+exist.
+
 ## Australian Angle
 2-4 further Australian banking items beyond the lead. Coverage areas in priority order:
 - RBA rate decisions, minutes, or governor commentary

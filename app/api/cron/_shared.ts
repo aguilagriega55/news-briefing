@@ -11,9 +11,24 @@ export type Edition = "morning" | "midday" | "evening" | "midnight";
 // Every section the cron pre-generates. A section missing from this list still
 // works — it just generates on the first visitor's request instead of being
 // warm — so this must track the tabs in SECTIONS (lib/sections.ts).
+//
+// ORDER IS EDITORIAL PRIORITY, not cosmetic. Cross-tab de-duplication claims a
+// story for whichever tab generates first (lib/story-ledger.ts), and the
+// editorial rules fix the precedence:
+//   - "Top News must not duplicate any story already in Australia, Politics,
+//     Finance, Economy, or Business" -> those five run before `latest`.
+//   - "Australia: no story that appears in AU Politics" -> `auspol` before
+//     `australia`.
+// Hence the specific tabs claim first and Top News takes what is left, which
+// is also the right outcome editorially: a story belongs in its specialist tab
+// and Top News is the digest.
+//
+// The markdown briefs sit at the end because they do not participate in the
+// ledger at all — they have no per-story URLs to claim.
 const SECTION_IDS = [
-  "latest", "australia", "auspol", "politics", "opinion", "finance",
-  "economy", "business", "banking", "nfl", "worldcup", "sports",
+  "auspol", "australia", "politics", "finance", "economy", "business",
+  "opinion", "latest",
+  "banking", "nfl", "worldcup", "sports",
   // Generated rather than RSS-backed, but it runs through /api/news like the
   // rest so it gets the same per-edition cache row.
   "riddles",

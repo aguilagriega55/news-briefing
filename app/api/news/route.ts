@@ -8,6 +8,7 @@ import { SECTION_INSTRUCTIONS } from "@/lib/section-instructions";
 import { generateRiddlesAndStories } from "@/lib/riddles-generator";
 import { Article, getCachedBriefing, saveBriefing } from "@/lib/supabase";
 import { RIDDLES_SECTION_ID, STORY_COUNT } from "@/lib/sections";
+import { dropClaimed, getEditionClaims } from "@/lib/story-ledger";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -95,6 +96,36 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No RSS articles fetched" }, { status: 502 });
     }
 
+    // 2a. Cross-tab de-duplication. Stories already claimed by another tab in
+    //     this edition are removed from the pool before the model sees them,
+    //     so the one-story-one-tab rule is enforced rather than requested.
+    const claims = await getEditionClaims(edition, sectionId);
+    const articlePool = dropClaimed(rawArticles, claims);
+    const dropped = rawArticles.length - articlePool.length;
+    if (dropped > 0) {
+      console.log(
+        `[news] Dropped ${dropped} story/stories already claimed by another tab ` +
+          `(${articlePool.length} left for ${sectionId})`
+      );
+    }
+
+    // A pool thinner than the item count cannot fill the tab. Report it rather
+    // than quietly shipping a short section — and never restore the duplicates
+    // to pad it out.
+    const needed = STORY_COUNT[sectionId] ?? 5;
+    if (articlePool.length === 0) {
+      return NextResponse.json(
+        { error: "No unclaimed stories left for this section" },
+        { status: 502 }
+      );
+    }
+    if (articlePool.length < needed) {
+      console.warn(
+        `[news] ${sectionId} has only ${articlePool.length} unclaimed stories ` +
+          `for ${needed} slots — tab will be short`
+      );
+    }
+
     // 3. Summarise — BANKING, NFL and SPORTS are editorial briefs returning
     //    markdown; every other section gets the JSON article-list summariser.
     let articles;
@@ -114,10 +145,10 @@ export async function POST(req: NextRequest) {
         },
       ];
     } else {
-      const count = STORY_COUNT[sectionId] ?? 5;
+      const count = needed;
       const instructions = SECTION_INSTRUCTIONS[sectionId] ?? "";
-      console.log(`[news] Sending ${Math.min(rawArticles.length, 30)} articles to Haiku...`);
-      articles = await summariseWithHaiku(sectionId, rawArticles, count, instructions);
+      console.log(`[news] Sending ${Math.min(articlePool.length, 30)} articles to Haiku...`);
+      articles = await summariseWithHaiku(sectionId, articlePool, count, instructions);
       console.log(`[news] Haiku returned ${articles.length} curated articles`);
     }
 

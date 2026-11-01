@@ -23,6 +23,14 @@ export type BankMarketData = {
    * labels the latter rather than implying the number is current.
    */
   pricedAt: "live" | "previous-close" | null;
+  /**
+   * Cross-source agreement, per the editorial accuracy gate: Yahoo and ASX
+   * both publish the 52-week range and the previous close, so where they
+   * overlap they are compared. `false` means the two disagree by more than
+   * TOLERANCE_PCT and the figures should not be treated as confirmed. `null`
+   * means only one source answered, so there was nothing to check against.
+   */
+  sourcesAgree: boolean | null;
 };
 
 const TICKERS = ["CBA.AX", "NAB.AX", "WBC.AX", "ANZ.AX"] as const;
@@ -182,6 +190,39 @@ function ytdBaseline(series: readonly SeriesPoint[]): number | null {
 }
 
 /**
+ * How far apart two sources may be before the figure stops counting as
+ * confirmed. Rounding and slightly different snapshot times produce a few
+ * basis points of drift legitimately; 1% does not.
+ */
+const TOLERANCE_PCT = 1;
+
+/**
+ * Compare the fields Yahoo and ASX both publish. Returns null when only one
+ * side answered — an unchecked figure, not an agreeing one.
+ *
+ * This is the accuracy gate's "cross-check against a second source" for the
+ * Banking tab. It is what catches a stale or truncated bound on one side: ANZ
+ * showing a 52-week high only 1% above its own price, while its peers sat
+ * 10-16% below theirs, is exactly the shape a bad bound makes.
+ */
+function crossCheck(meta: ChartMeta, a: AsxStats | null): boolean | null {
+  const pairs: Array<[number | null, number | null]> = [
+    [num(meta.fiftyTwoWeekHigh), a?.high52w ?? null],
+    [num(meta.fiftyTwoWeekLow), a?.low52w ?? null],
+    [num(meta.chartPreviousClose), a?.prevClose ?? null],
+  ];
+
+  let checked = 0;
+  let agreed = 0;
+  for (const [x, y] of pairs) {
+    if (x === null || y === null || x <= 0) continue;
+    checked += 1;
+    if ((Math.abs(x - y) / x) * 100 <= TOLERANCE_PCT) agreed += 1;
+  }
+  return checked === 0 ? null : agreed === checked;
+}
+
+/**
  * Pure assembler — every upstream call is made by the caller, in waves, so
  * this never issues a request of its own.
  */
@@ -225,6 +266,14 @@ function assembleBank(
       (change !== null && baseline ? (change / baseline) * 100 : null);
   }
 
+  const agreement = crossCheck(meta, a);
+  if (agreement === false) {
+    console.warn(
+      `[market-data] ${ticker}: Yahoo and ASX disagree by more than ` +
+        `${TOLERANCE_PCT}% on a shared field — figures unconfirmed`
+    );
+  }
+
   // No series, no YTD figure — never a synthetic stand-in.
   const ytdOpen = y ? ytdBaseline(y.series) : null;
   const ytdChangePct =
@@ -243,6 +292,7 @@ function assembleBank(
     dividendYield: round(a?.dividendYield ?? null, 2),
     ytdChangePct: round(ytdChangePct, 2),
     pricedAt: price === null ? null : priceIsLive ? "live" : "previous-close",
+    sourcesAgree: agreement,
   };
 }
 
@@ -257,6 +307,7 @@ const blank = (ticker: string): BankMarketData => ({
   dividendYield: null,
   ytdChangePct: null,
   pricedAt: null,
+  sourcesAgree: null,
 });
 
 /** Fulfilled value, or null — `Promise.allSettled` results, flattened. */

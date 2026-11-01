@@ -35,6 +35,7 @@ type MarketDataRow = {
   pe: number | null;
   dividendYield: number | null;
   pricedAt: "live" | "previous-close" | null;
+  sourcesAgree: boolean | null;
 };
 
 type Row = {
@@ -48,6 +49,7 @@ type Row = {
   high52w: number | null;
   low52w: number | null;
   pricedAt: "live" | "previous-close" | null;
+  sourcesAgree: boolean | null;
 };
 
 const TICKERS = ["CBA.AX", "ANZ.AX", "NAB.AX", "WBC.AX"] as const;
@@ -107,11 +109,22 @@ function asAtLabel(d: Date): string {
  * accuracy gate requires stale figures to be flagged inline, not just implied
  * by a null day move.
  */
-function sourceLabel(d: Date, pricedAt: Row["pricedAt"]): string {
-  const base = asAtLabel(d);
-  return pricedAt === "previous-close"
-    ? base.replace(" · ASX · ", " · ASX, at last close · ")
-    : base;
+function sourceLabel(d: Date, rows: readonly Row[]): string {
+  const pricedAt = rows[0]?.pricedAt ?? null;
+  const base =
+    pricedAt === "previous-close"
+      ? asAtLabel(d).replace(" · ASX · ", " · ASX, at last close · ")
+      : asAtLabel(d);
+
+  // Accuracy gate: a figure the two sources disagree on is shown but must not
+  // read as confirmed.
+  const unconfirmed = rows
+    .filter((r) => r.sourcesAgree === false)
+    .map((r) => r.ticker.replace(".AX", ""));
+
+  return unconfirmed.length === 0
+    ? base
+    : `${base} · unconfirmed across sources: ${unconfirmed.join(", ")}`;
 }
 
 const th: React.CSSProperties = {
@@ -204,6 +217,7 @@ export default function BigFourTable() {
               high52w: d?.high52w ?? null,
               low52w: d?.low52w ?? null,
               pricedAt: d?.pricedAt ?? null,
+              sourcesAgree: d?.sourcesAgree ?? null,
             };
           })
         );
@@ -231,6 +245,7 @@ export default function BigFourTable() {
         high52w: null,
         low52w: null,
         pricedAt: null,
+        sourcesAgree: null,
       }))
     : rows;
 
@@ -326,7 +341,7 @@ export default function BigFourTable() {
       <div style={{ marginTop: 5, fontSize: 10, color: "#999" }}>
         {skeleton || !asAt
           ? "Loading ASX prices…"
-          : sourceLabel(asAt, display[0]?.pricedAt ?? null)}
+          : sourceLabel(asAt, display)}
       </div>
     </div>
   );

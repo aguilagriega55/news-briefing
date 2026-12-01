@@ -144,6 +144,22 @@ FIELD MAPPING — the JSON schema below carries these fields:
   "Why it matters: ".
 - "image_url": leave null. Images are attached in code, to item 1 only.`,
 
+  philosophy: `You are curating the essays and commentary half of a Philosophy & Sociology briefing. Produce exactly 4 pieces from the last 24 hours — essays, long-form commentary and analysis, not routine news reporting.
+
+RULES:
+- 4 items, no more, no less
+- All pieces must be published within the last 24 hours — skip anything older
+- Prioritise sources in this order: Aeon, Psyche, The Atlantic (Ideas), LSE Impact Blog, New Statesman. Only reach past one to fill out the 4.
+- Item 1: headline + exactly 2 sentences of summary
+- Items 2-4: headline + exactly 1 sentence of summary. No image.
+- No sub-bullets, no filler phrases ("experts say", "moving forward", "remains to be seen")
+- Tone: direct, Bloomberg-style. Reader is a senior professional who wants the argument, not a book report.
+
+FIELD MAPPING — the JSON schema below carries these fields:
+- "title": the headline, written to stand alone.
+- "summary": item 1 — exactly 2 sentences. Items 2-4 — exactly 1 sentence. No "Why it matters" line; the summary alone carries the piece's argument.
+- "image_url": leave null. Images are attached in code, to item 1 only.`,
+
   worldcup: `Pick exactly 6 stories about the FIFA World Cup 2026.
 Structure every story by a specific national team — name the country
 in the headline. No generic football: this tab is the World Cup only.

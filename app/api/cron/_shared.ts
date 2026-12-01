@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isWorldCupActive } from "@/lib/sections";
+import { isWorldCupActive, melbourneDate } from "@/lib/sections";
+import { refreshWeeklyBooks } from "@/lib/philosophy-books";
 
 // Shared cron worker. Each /api/cron/<edition> route is a thin GET handler that
 // calls run() with its hardcoded edition. (Four unique paths are required
@@ -32,7 +33,21 @@ const SECTION_IDS = [
   // Generated rather than RSS-backed, but it runs through /api/news like the
   // rest so it gets the same per-edition cache row.
   "riddles",
+  // PHILOSOPHY's items 1-4 are RSS-backed like any other tab; items 5-7 are
+  // books, handled separately below.
+  "philosophy",
 ];
+
+/**
+ * True when it is Monday in Melbourne. Books rotate weekly rather than per
+ * edition, so the refresh below only fires once a week despite the cron
+ * running daily — gated in code rather than in a second cron schedule, the
+ * same approach WORLDCUP_WINDOW uses for its lifecycle.
+ */
+function isMelbourneMonday(): boolean {
+  const d = new Date(`${melbourneDate()}T00:00:00Z`);
+  return d.getUTCDay() === 1;
+}
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -73,6 +88,18 @@ export async function run(request: NextRequest, edition: Edition) {
     `https://${request.headers.get("host")}`;
 
   const results: Record<string, string> = {};
+
+  // Books rotate weekly, on the morning edition's Monday run only.
+  if (edition === "morning" && isMelbourneMonday()) {
+    try {
+      const weekStart = await refreshWeeklyBooks();
+      results.philosophy_books = `ok (week of ${weekStart})`;
+      console.log(`[cron] ✓ philosophy_books refreshed for week ${weekStart}`);
+    } catch (e) {
+      results.philosophy_books = `failed: ${e}`;
+      console.error(`[cron] ✗ philosophy_books refresh failed: ${e}`);
+    }
+  }
 
   // Skip the worldcup section outside the tournament window (Melbourne date).
   const sectionIds = SECTION_IDS.filter(

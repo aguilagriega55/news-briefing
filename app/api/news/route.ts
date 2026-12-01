@@ -6,6 +6,7 @@ import { generateBankingBrief } from "@/lib/banking-brief";
 import { generateSportsBrief, isBriefSection } from "@/lib/sports-brief";
 import { SECTION_INSTRUCTIONS } from "@/lib/section-instructions";
 import { generateRiddlesAndStories } from "@/lib/riddles-generator";
+import { getCurrentWeekBooks } from "@/lib/philosophy-books";
 import { Article, getCachedBriefing, saveBriefing } from "@/lib/supabase";
 import { RIDDLES_SECTION_ID, STORY_COUNT } from "@/lib/sections";
 import { dropClaimed, getEditionClaims } from "@/lib/story-ledger";
@@ -150,6 +151,19 @@ export async function POST(req: NextRequest) {
       console.log(`[news] Sending ${Math.min(articlePool.length, 30)} articles to Haiku...`);
       articles = await summariseWithHaiku(sectionId, articlePool, count, instructions);
       console.log(`[news] Haiku returned ${articles.length} curated articles`);
+
+      // PHILOSOPHY items 5-7 are book recommendations, not RSS articles — they
+      // come from a weekly Supabase rotation (lib/philosophy-books.ts), not
+      // from Haiku, so they're appended after summarising rather than counted
+      // in `needed`.
+      if (sectionId === "philosophy") {
+        const books = await getCurrentWeekBooks();
+        if (books.length > 0) {
+          articles = [...articles, ...books];
+        } else {
+          console.warn("[news] philosophy: no book recommendations available this week");
+        }
+      }
     }
 
     // 4. Save to cache

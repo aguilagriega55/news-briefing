@@ -45,6 +45,7 @@ export const SECTION_MAX_AGE_DAYS: Record<string, number> = {
   finance: 1,
   economy: 1,
   business: 1,
+  philosophy: 1,
 };
 
 /**

@@ -19,6 +19,7 @@ export const SECTIONS: Section[] = [
   { id: "worldcup",  label: "WORLD CUP", color: "#ca8a04", sources: "FIFA · BBC · ESPN · MARCA" },
   { id: "sports",    label: "SPORTS",    color: "#9333ea", sources: "F1 · Football · AFL · Rugby · Cricket" },
   { id: "riddles",   label: "RIDDLES & STORIES", color: "#7c2d12", sources: "Seasonal riddles · Public-domain literature" },
+  { id: "philosophy", label: "PHILOSOPHY", color: "#4338ca", sources: "Aeon · Psyche · The Atlantic · LSE Impact · New Statesman" },
 ];
 
 // Backward-compat alias (used by page.tsx, history pages)
@@ -35,6 +36,10 @@ export const STORY_COUNT: Record<string, number> = {
   economy: 7,
   business: 7,
   worldcup: 6,
+  // Articles only (items 1-4 of the 7-item tab). Items 5-7 are books, appended
+  // in app/api/news/route.ts from lib/philosophy-books.ts — Haiku never sees
+  // or counts them.
+  philosophy: 4,
 };
 // BANKING, NFL and SPORTS have no entry: they render as markdown briefs
 // (lib/banking-brief.ts, lib/sports-brief.ts), not as a fixed-count article

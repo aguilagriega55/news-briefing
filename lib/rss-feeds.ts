@@ -216,4 +216,15 @@ export const RSS_FEEDS: Record<string, { name: string; url: string }[]> = {
     { name: "The Guardian", url: "https://www.theguardian.com/world/rss" },
     { name: "CNBC", url: "https://www.cnbc.com/id/100003114/device/rss/rss.html" },
   ],
+  // PHILOSOPHY tab, items 1-4 (items 5-7 are books, lib/philosophy-books.ts).
+  // Priority order per the editorial brief. New Statesman's own path
+  // (/feeds/all/rss.xml) 403s every request regardless of User-Agent — probed
+  // live 1 Dec 2026 — so this uses its general /feed/ instead, same publisher.
+  philosophy: [
+    { name: "Aeon", url: "https://aeon.co/feed.rss" },
+    { name: "Psyche", url: "https://psyche.co/feed" },
+    { name: "The Atlantic Ideas", url: "https://www.theatlantic.com/feed/channel/ideas/" },
+    { name: "LSE Impact Blog", url: "https://feeds.feedburner.com/ImpactOfSocialSciences" },
+    { name: "New Statesman", url: "https://www.newstatesman.com/feed/" },
+  ],
 };
